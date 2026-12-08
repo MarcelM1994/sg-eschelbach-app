@@ -163,7 +163,10 @@ export function mapMatch(m: FussballDeMatch, opts: MatchImportOptions = {}): Omi
   // Optionale Felder nur setzen, wenn vorhanden – sonst bleiben manuell gepflegte Werte erhalten
   const location = m.venue?.trim() || (isHome ? config.homeGround : undefined);
   if (location) (row as Partial<EventInput>).location = location;
-  if (m.meetAt) (row as Partial<EventInput>).meet_at = parseKickoff(m.meetAt);
+  // Treffpunkt: vom Scraper oder Standard (config.meetMinutesBeforeMatch vor Anpfiff)
+  (row as Partial<EventInput>).meet_at = m.meetAt
+    ? parseKickoff(m.meetAt)
+    : new Date(new Date(row.starts_at).getTime() - config.meetMinutesBeforeMatch * 60000).toISOString();
   return row;
 }
 
@@ -218,7 +221,7 @@ export const SAMPLE_IMPORT: FussballDeMatch[] = [
     homeTeam: 'SG 2000 Eschelbach',
     awayTeam: 'FC Musterbach',
     status: 'scheduled',
-    venue: 'Sportplatz Eschelbach, 74889 Sinsheim-Eschelbach',
+    venue: 'Sportplatz Eschelbach, Eichtersheimer Str. 5, 74889 Sinsheim-Eschelbach',
   },
   {
     id: '02TKC4ABCD000001VS5489B3VUV9C0HT',

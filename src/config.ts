@@ -5,8 +5,12 @@ export const config = {
   clubShortName: 'SG Eschelbach',
   /** Teil des Vereinsnamens, an dem beim fussball.de-Import Heimspiele erkannt werden */
   clubMatchKeyword: 'Eschelbach',
-  homeGround: 'Sportplatz Eschelbach, 74889 Sinsheim-Eschelbach',
+  homeGround: 'Sportplatz Eschelbach, Eichtersheimer Str. 5, 74889 Sinsheim-Eschelbach',
   timeZone: 'Europe/Berlin',
+  /** Treffpunkt vor Anpfiff bei Spielen (Minuten) */
+  meetMinutesBeforeMatch: 75,
+  /** Treffpunkt vor Trainingsbeginn (Minuten) */
+  meetMinutesBeforeTraining: 15,
   /** Vereinsfarben für Grafiken (Social-Media-Studio). Bei Bedarf anpassen. */
   colors: {
     primary: '#1e3a8a',

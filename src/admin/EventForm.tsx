@@ -38,7 +38,7 @@ export function EventForm({ initial, defaultType = 'MATCH', onSave, onClose }: P
   const [seriesWeeks, setSeriesWeeks] = useState(8);
   const [seriesDays, setSeriesDays] = useState<number[]>([2, 4]);
   const [seriesTime, setSeriesTime] = useState('19:00');
-  const [seriesMeetBefore, setSeriesMeetBefore] = useState(15);
+  const [seriesMeetBefore, setSeriesMeetBefore] = useState(config.meetMinutesBeforeTraining);
 
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -280,7 +280,7 @@ export function EventForm({ initial, defaultType = 'MATCH', onSave, onClose }: P
 function suggestMeet(localValue: string, isMatch: boolean): string {
   const iso = localInputToIso(localValue);
   if (!iso) return '';
-  return isoToLocalInput(new Date(new Date(iso).getTime() - (isMatch ? 60 : 15) * 60000).toISOString());
+  return isoToLocalInput(new Date(new Date(iso).getTime() - (isMatch ? config.meetMinutesBeforeMatch : config.meetMinutesBeforeTraining) * 60000).toISOString());
 }
 
 function computeSeriesDates(start: string, weeks: number, days: number[]): string[] {

@@ -64,7 +64,7 @@ with weeks as (
 insert into public.events (title, event_type, squad, starts_at, meet_at, location, external_source_id)
 select 'Training', 'TRAINING', 'BOTH',
        pg_temp.berlin(d, '19:00'), pg_temp.berlin(d, '18:45'),
-       'Sportplatz Eschelbach, 74889 Sinsheim-Eschelbach',
+       'Sportplatz Eschelbach, Eichtersheimer Str. 5, 74889 Sinsheim-Eschelbach',
        'seed-training-' || to_char(d, 'YYYYMMDD')
 from days;
 
@@ -91,7 +91,7 @@ select
   'MATCH', g.squad, g.competition,
   pg_temp.berlin(b.sunday + g.week_offset * 7, g.kickoff),
   pg_temp.berlin(b.sunday + g.week_offset * 7, g.kickoff) - interval '60 minutes',
-  case when g.is_home then 'Sportplatz Eschelbach, 74889 Sinsheim-Eschelbach'
+  case when g.is_home then 'Sportplatz Eschelbach, Eichtersheimer Str. 5, 74889 Sinsheim-Eschelbach'
        else 'Sportplatz ' || regexp_replace(g.opponent, '^(FC|TSV|SV|VfB|FV|SpVgg|TSG) | II$', '', 'g') end,
   g.opponent, g.is_home,
   case when g.is_home then g.hs else g.as_ end,

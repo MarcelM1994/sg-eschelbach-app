@@ -130,7 +130,7 @@ Der Scraper (separates Skript) liefert ein JSON-Array. Format siehe `FussballDeM
     "homeTeam": "SG 2000 Eschelbach",
     "awayTeam": "FC Musterbach",
     "status": "scheduled",
-    "venue": "Sportplatz Eschelbach, 74889 Sinsheim-Eschelbach"
+    "venue": "Sportplatz Eschelbach, Eichtersheimer Str. 5, 74889 Sinsheim-Eschelbach"
   },
   {
     "id": "02TKC4ABCD000001VS5489B3VUV9C0HT",

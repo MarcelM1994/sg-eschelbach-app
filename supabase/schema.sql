@@ -114,6 +114,13 @@ create index if not exists social_posts_status_idx on public.social_posts (statu
 -- kennt, könnte technisch auch Termine ändern. Für einen Vereins-Teamplaner
 -- ist das meist ausreichend. Strengere Variante: siehe Abschnitt 8 unten.
 -- ---------------------------------------------------------------------
+-- Tabellenrechte für die API-Rollen. Neuere Supabase-Projekte vergeben diese
+-- nicht mehr automatisch – ohne sie meldet die App "permission denied for table …".
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete
+  on public.players, public.events, public.attendances, public.social_posts
+  to anon, authenticated;
+
 alter table public.players      enable row level security;
 alter table public.events       enable row level security;
 alter table public.attendances  enable row level security;

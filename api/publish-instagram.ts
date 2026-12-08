@@ -14,7 +14,7 @@
  * Optional (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY): setzt social_posts.status = 'PUBLISHED'.
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { allowMethods, requireAdmin } from './_lib/auth';
+import { allowMethods, requireAdmin } from './_lib/auth.js';
 
 const GRAPH = 'https://graph.facebook.com/v21.0';
 

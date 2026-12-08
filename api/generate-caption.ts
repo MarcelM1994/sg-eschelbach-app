@@ -9,7 +9,7 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { allowMethods, requireAdmin } from './_lib/auth';
+import { allowMethods, requireAdmin } from './_lib/auth.js';
 
 const MODEL = 'claude-opus-5-5';
 

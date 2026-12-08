@@ -101,6 +101,7 @@ Der gelbe **DEMO**-Hinweis im Header verschwindet, sobald Supabase verbunden ist
    | `VITE_ADMIN_PIN` | ✔ | PIN für den Trainer-Bereich |
    | `ADMIN_PIN` | ✔ für `/api` | gleicher Wert, prüft die API-Aufrufe serverseitig |
    | `VITE_REQUIRE_REASON_FOR_MATCH_ABSENCE` | – | `false` = Absagegrund bei Spielen optional |
+   | `CRON_SECRET` | – | schützt den täglichen fussball.de-Abgleich (beliebige lange Zeichenfolge) |
    | `ANTHROPIC_API_KEY` | – | Caption-Generator mit Claude |
    | `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_ACCOUNT_ID` | – | Instagram-Veröffentlichung |
    | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | – | `/api/publish-instagram` setzt `social_posts.status` |
@@ -116,7 +117,22 @@ Der gelbe **DEMO**-Hinweis im Header verschwindet, sobald Supabase verbunden ist
 
 ---
 
-## fussball.de-Import
+## fussball.de: automatischer Abgleich
+
+`/api/sync-fussballde` holt jede Nacht (Vercel Cron, `vercel.json`) Spielplan und Ergebnisse der
+1. Mannschaft (SG 2000 Eschelbach, Kreisklasse A) und der 2. Mannschaft (SpG Eschelbach/Dühren 2 Flex)
+direkt von fussball.de und gleicht sie über `external_source_id` ab:
+
+- neue Spiele → angelegt, inkl. Spielort-Adresse und Treffpunkt (75 min vor Anpfiff)
+- verlegte Spiele → neue Anstoßzeit, Treffpunkt wandert mit
+- Ergebnisse und Absagen → übernommen; selbst eingetragene Ergebnisse bleiben stehen, bis fussball.de eins hat
+- Vereinsturniere werden übersprungen
+
+Team-IDs und Einstellungen: `api/_lib/syncCore.ts`. Manuell auslösen: Trainer-Bereich → Import →
+„Jetzt von fussball.de aktualisieren“, oder `curl -H "x-admin-pin: <PIN>" https://<app>/api/sync-fussballde?dry=1`
+(Trockenlauf). Voraussetzung für den Cron: `CRON_SECRET` in Vercel gesetzt.
+
+## fussball.de-Import (JSON)
 
 Der Scraper (separates Skript) liefert ein JSON-Array. Format siehe `FussballDeMatch` in `src/lib/matchSync.ts`:
 

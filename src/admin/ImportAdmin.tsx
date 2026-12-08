@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, FileJson, Upload } from 'lucide-react';
+import { AlertTriangle, FileJson, Loader2, RefreshCw, Upload } from 'lucide-react';
+import { effectiveAdminPin } from '../config';
 import { useToast } from '../components/Toast';
 import type { ClubData } from '../hooks/useClubData';
 import { importMatches, previewMatchImport, SAMPLE_IMPORT } from '../lib/matchSync';
@@ -12,6 +13,27 @@ export function ImportAdmin({ data }: { data: ClubData }) {
   const [json, setJson] = useState('');
   const [forceSquad, setForceSquad] = useState<Squad | ''>('');
   const [busy, setBusy] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncLog, setSyncLog] = useState<string[] | null>(null);
+
+  async function syncNow() {
+    setSyncing(true);
+    setSyncLog(null);
+    try {
+      const res = await fetch('/api/sync-fussballde', { method: 'POST', headers: { 'x-admin-pin': effectiveAdminPin } });
+      const json = (await res.json().catch(() => null)) as
+        | { inserted: number; updated: number; unchanged: number; changes: string[]; errors: string[]; error?: string }
+        | null;
+      if (!res.ok || !json || json.error) throw new Error(json?.error ?? `HTTP ${res.status} – läuft die App auf Vercel?`);
+      await data.reload();
+      setSyncLog([...json.changes, ...json.errors.map((e) => `⚠️ ${e}`)]);
+      toast(`fussball.de: ${json.inserted} neu, ${json.updated} geändert, ${json.unchanged} unverändert`);
+    } catch (err) {
+      toast(`Aktualisierung fehlgeschlagen: ${err instanceof Error ? err.message : err}`, 'error');
+    } finally {
+      setSyncing(false);
+    }
+  }
 
   const opts = useMemo(() => ({ forceSquad: forceSquad || undefined }), [forceSquad]);
   const preview = useMemo(() => (json.trim() ? previewMatchImport(json, opts) : null), [json, opts]);
@@ -37,7 +59,23 @@ export function ImportAdmin({ data }: { data: ClubData }) {
   return (
     <div className="space-y-4">
       <div className="card text-sm text-slate-600">
-        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold text-slate-900"><FileJson size={18} /> fussball.de-Import</h2>
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold text-slate-900"><RefreshCw size={18} /> Automatischer Abgleich</h2>
+        <p>
+          Spielplan und Ergebnisse der 1. und 2. Mannschaft werden jede Nacht automatisch von fussball.de geholt.
+          Neue Spiele, verlegte Termine und Ergebnisse landen so ohne Zutun in der App.
+        </p>
+        <button onClick={syncNow} disabled={syncing} className="btn-primary mt-3 w-full">
+          {syncing ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />} Jetzt von fussball.de aktualisieren
+        </button>
+        {syncLog && (
+          <ul className="mt-2 max-h-40 overflow-y-auto text-xs">
+            {syncLog.length ? syncLog.map((l, i) => <li key={i}>{l}</li>) : <li>Alles aktuell – keine Änderungen.</li>}
+          </ul>
+        )}
+      </div>
+
+      <div className="card text-sm text-slate-600">
+        <h2 className="mb-1 flex items-center gap-2 text-base font-semibold text-slate-900"><FileJson size={18} /> Manueller JSON-Import</h2>
         <p>
           JSON-Array aus dem Scraper einfügen oder als Datei hochladen. Spiele werden über ihre fussball.de-ID
           duplikatfrei angelegt bzw. aktualisiert (Anstoß, Ergebnis, Status). Treffpunkt und manuell gepflegte Daten bleiben erhalten.

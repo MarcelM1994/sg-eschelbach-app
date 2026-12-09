@@ -218,3 +218,12 @@ müsste auf Supabase-Login umgestellt werden.
 1. In Supabase → SQL Editor `supabase/migrations/003_profile.sql` ausführen (Geburtstag, Foto, Rückennummer + Foto-Speicher).
 2. Tabellen kommen über `/api/tables` direkt von fussball.de (1 Stunde zwischengespeichert) – kein FuPa-Widget nötig.
 3. Spieler pflegen ihr Profil unter *Mehr → Mein Profil* (nur mit Einwilligung, jederzeit löschbar).
+
+## Update 4: Push, Strafen-Vorschläge, Kalender-Abo, Team-Code
+
+1. In Supabase `supabase/migrations/004_push_vorschlaege.sql` ausführen.
+2. Push einrichten: Trainer-Bereich → Setup → „Schlüssel erzeugen“, beide Werte als
+   `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` in Vercel eintragen, Redeploy.
+   Erinnerungen: Cron `/api/reminders` täglich 08:13 UTC. Neue Strafen: sofort.
+3. Kalender-Abo: `/api/calendar?team=1|2&trainings=0|1` (Mehr → Kalender abonnieren).
+4. Team-Code: Trainer-Bereich → Setup. Wird als SHA-256-Hash in `app_settings` gespeichert.

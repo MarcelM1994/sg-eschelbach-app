@@ -199,6 +199,7 @@ export async function upsertAttendance(
   playerId: string,
   status: AttendanceStatus,
   reason: string | null,
+  extra: Partial<Pick<Attendance, 'admin_override_from'>> = {},
 ): Promise<Attendance> {
   if (isDemoMode) {
     const db = loadDemo();
@@ -210,6 +211,7 @@ export async function upsertAttendance(
       status,
       reason,
       updated_at: new Date().toISOString(),
+      ...extra,
     };
     db.attendances = existing ? db.attendances.map((a) => (a.id === att.id ? att : a)) : [...db.attendances, att];
     saveDemo(db);
@@ -219,7 +221,7 @@ export async function upsertAttendance(
     await sb()
       .from('attendances')
       .upsert(
-        { event_id: eventId, player_id: playerId, status, reason, updated_at: new Date().toISOString() },
+        { event_id: eventId, player_id: playerId, status, reason, updated_at: new Date().toISOString(), ...extra },
         { onConflict: 'event_id,player_id' },
       )
       .select()
@@ -391,7 +393,8 @@ export async function createFines(rows: Omit<Fine, 'id' | 'created_at' | 'report
     for (const r of rows) await upsertRow<Fine>('fines', 'fines', { ...r, status: 'OPEN', paid_method: null, reported_at: null, paid_at: null });
     return;
   }
-  check(await sb().from('fines').insert(rows));
+  const saved = check(await sb().from('fines').insert(rows).select('id')) as { id: string }[];
+  notifyFines(saved.map((f) => f.id));
 }
 export const updateFine = (row: Partial<Fine> & { id: string }) => upsertRow<Fine>('fines', 'fines', row);
 export const deleteFine = (id: string) => deleteRow('fines', 'fines', id);
@@ -447,4 +450,42 @@ export async function uploadPlayerPhoto(playerId: string, blob: Blob): Promise<s
 export async function deletePlayerPhoto(playerId: string): Promise<void> {
   if (isDemoMode) return;
   check(await sb().storage.from(PHOTO_BUCKET).remove([`${playerId}.jpg`]));
+}
+
+// ---------------------------------------------------------------------------
+// Einstellungen & Team-Code
+// ---------------------------------------------------------------------------
+export async function fetchSettings(): Promise<Record<string, string>> {
+  if (isDemoMode) return { ...(demoKasse(loadDemo()).settings) };
+  const rows = check(await sb().from('app_settings').select('*')) as { key: string; value: string | null }[];
+  return Object.fromEntries(rows.map((r) => [r.key, r.value ?? '']));
+}
+
+export async function hashTeamCode(code: string): Promise<string> {
+  const data = new TextEncoder().encode(`sg2000:${code.trim().toLowerCase()}`);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// ---------------------------------------------------------------------------
+// Strafen-Vorschläge
+// ---------------------------------------------------------------------------
+export async function fetchDismissals(): Promise<{ event_id: string; player_id: string }[]> {
+  if (isDemoMode) return (loadDemo() as DemoDb & { dismissals?: { event_id: string; player_id: string }[] }).dismissals ?? [];
+  return check(await sb().from('fine_dismissals').select('event_id,player_id'));
+}
+
+export async function dismissSuggestions(rows: { event_id: string; player_id: string }[]): Promise<void> {
+  if (isDemoMode) {
+    const db = loadDemo() as DemoDb & { dismissals?: { event_id: string; player_id: string }[] };
+    db.dismissals = [...(db.dismissals ?? []), ...rows];
+    return saveDemo(db);
+  }
+  check(await sb().from('fine_dismissals').upsert(rows, { onConflict: 'event_id,player_id' }));
+}
+
+/** Nach dem Eintragen von Strafen: Push an betroffene Spieler (still, Fehler egal) */
+export function notifyFines(ids: string[]) {
+  if (isDemoMode || !ids.length) return;
+  void fetch('/api/notify-fines', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) }).catch(() => {});
 }

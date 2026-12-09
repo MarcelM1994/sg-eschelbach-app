@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarDays, Download, Instagram, Lock, LogOut, Users } from 'lucide-react';
+import { CalendarDays, Download, Instagram, Lock, LogOut, Settings2, Users } from 'lucide-react';
 import { effectiveAdminPin, isDemoMode } from '../config';
 import type { ClubData } from '../hooks/useClubData';
 import { setAdminUnlocked } from '../lib/localPrefs';
@@ -7,8 +7,9 @@ import { EventsAdmin } from '../admin/EventsAdmin';
 import { PlayersAdmin } from '../admin/PlayersAdmin';
 import { ImportAdmin } from '../admin/ImportAdmin';
 import { SocialStudio } from '../admin/SocialStudio';
+import { AppSetup } from '../admin/AppSetup';
 
-type Tab = 'events' | 'players' | 'import' | 'social';
+type Tab = 'events' | 'players' | 'import' | 'social' | 'setup';
 
 interface Props {
   data: ClubData;
@@ -26,6 +27,7 @@ export function AdminPage({ data, unlocked, onUnlock }: Props) {
     { id: 'players', label: 'Kader', icon: <Users size={16} /> },
     { id: 'import', label: 'Import', icon: <Download size={16} /> },
     { id: 'social', label: 'Social', icon: <Instagram size={16} /> },
+    { id: 'setup', label: 'Setup', icon: <Settings2 size={16} /> },
   ];
 
   return (
@@ -39,7 +41,7 @@ export function AdminPage({ data, unlocked, onUnlock }: Props) {
           <LogOut size={16} /> Sperren
         </button>
       </div>
-      <nav className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-slate-200/70 p-1">
+      <nav className="mb-4 grid grid-cols-5 gap-1 rounded-xl bg-slate-200/70 p-1">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -56,6 +58,7 @@ export function AdminPage({ data, unlocked, onUnlock }: Props) {
       {tab === 'players' && <PlayersAdmin data={data} />}
       {tab === 'import' && <ImportAdmin data={data} />}
       {tab === 'social' && <SocialStudio data={data} />}
+      {tab === 'setup' && <AppSetup />}
     </div>
   );
 }

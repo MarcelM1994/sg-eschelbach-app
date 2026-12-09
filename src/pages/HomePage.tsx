@@ -3,6 +3,7 @@ import { CalendarDays, Cake, ChevronRight, Clock, Loader2, MapPin, Trophy, Users
 import { config } from '../config';
 import { Avatar } from '../components/Avatar';
 import { EventCard } from '../components/EventCard';
+import { NotificationsCard } from '../components/NotificationsCard';
 import type { ClubData } from '../hooks/useClubData';
 import { findRow, type LeagueTable } from '../hooks/useTables';
 import { LeagueTableView } from './TablesPage';
@@ -57,6 +58,7 @@ export function HomePage({ data, tables, currentPlayer, isAdmin, onNeedPlayer, b
   return (
     <div className="mx-auto max-w-3xl px-4 pb-28 pt-4">
       {banner}
+      <NotificationsCard player={currentPlayer} compact />
 
       <div className="space-y-3">
         {perSquad.map(({ squad, next, last, table }) =>
@@ -104,7 +106,7 @@ export function HomePage({ data, tables, currentPlayer, isAdmin, onNeedPlayer, b
             currentPlayer={currentPlayer}
             isAdmin={isAdmin}
             onRespond={(id, s, r) => data.setAttendance(id, currentPlayer.id, s, r)}
-            onAdminSet={isAdmin ? data.setAttendance : undefined}
+            onAdminSet={isAdmin ? (e, p, s, r) => data.setAttendance(e, p, s, r, true) : undefined}
             onNeedPlayer={onNeedPlayer}
           />
         ) : (

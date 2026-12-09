@@ -11,6 +11,8 @@ export function useClubData() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const pendingWrites = useRef(0);
+  const attRef = useRef<Attendance[]>([]);
+  attRef.current = attendances;
 
   const reload = useCallback(async () => {
     try {
@@ -47,8 +49,16 @@ export function useClubData() {
 
   /** Optimistisches Speichern einer Rückmeldung. Wirft bei Fehler (UI wird zurückgesetzt). */
   const setAttendance = useCallback(
-    async (eventId: string, playerId: string, status: AttendanceStatus | null, reason: string | null = null) => {
-      let previous: Attendance | undefined;
+    async (eventId: string, playerId: string, status: AttendanceStatus | null, reason: string | null = null, byAdmin = false) => {
+      let previous: Attendance | undefined = attRef.current.find((a) => a.event_id === eventId && a.player_id === playerId);
+      // Trainer-Korrektur merken (für Strafen-Vorschläge): ursprünglicher Status des Spielers
+      const extra: Partial<Pick<Attendance, 'admin_override_from'>> = {};
+      if (byAdmin) {
+        const original = previous?.admin_override_from ?? previous?.status ?? 'NONE';
+        extra.admin_override_from = original === status ? null : original;
+      } else if (previous?.admin_override_from) {
+        extra.admin_override_from = null;
+      }
       setAttendances((cur) => {
         previous = cur.find((a) => a.event_id === eventId && a.player_id === playerId);
         const rest = cur.filter((a) => !(a.event_id === eventId && a.player_id === playerId));
@@ -62,13 +72,14 @@ export function useClubData() {
             status,
             reason,
             updated_at: new Date().toISOString(),
+            ...extra,
           },
         ];
       });
       pendingWrites.current++;
       try {
         if (status) {
-          const saved = await api.upsertAttendance(eventId, playerId, status, reason);
+          const saved = await api.upsertAttendance(eventId, playerId, status, reason, extra);
           setAttendances((cur) =>
             cur.map((a) => (a.event_id === eventId && a.player_id === playerId ? saved : a)),
           );

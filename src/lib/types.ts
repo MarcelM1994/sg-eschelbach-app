@@ -51,6 +51,8 @@ export interface Attendance {
   status: AttendanceStatus;
   reason: string | null;
   updated_at: string;
+  /** vom Trainer geändert: ursprünglicher Status des Spielers */
+  admin_override_from?: AttendanceStatus | 'NONE' | null;
 }
 
 export interface SocialPost {
@@ -109,6 +111,8 @@ export interface Fine {
   reported_at: string | null;
   paid_at: string | null;
   created_at: string;
+  event_id?: string | null;
+  notified_at?: string | null;
 }
 
 export interface CashTransaction {

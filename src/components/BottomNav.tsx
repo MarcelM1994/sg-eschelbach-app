@@ -2,7 +2,7 @@ import { CalendarDays, Home, Menu, Receipt, Trophy } from 'lucide-react';
 
 export type Route =
   | 'home' | 'events' | 'tables' | 'fines' | 'more'
-  | 'stats' | 'admin' | 'profile' | 'team' | 'privacy';
+  | 'stats' | 'admin' | 'profile' | 'team' | 'privacy' | 'calendar';
 
 const items: { route: Route; href: string; label: string; icon: React.ReactNode }[] = [
   { route: 'home', href: '#/', label: 'Start', icon: <Home size={22} /> },
@@ -12,7 +12,7 @@ const items: { route: Route; href: string; label: string; icon: React.ReactNode 
   { route: 'more', href: '#/mehr', label: 'Mehr', icon: <Menu size={22} /> },
 ];
 
-const MORE_ROUTES: Route[] = ['more', 'stats', 'admin', 'profile', 'team', 'privacy'];
+const MORE_ROUTES: Route[] = ['more', 'stats', 'admin', 'profile', 'team', 'privacy', 'calendar'];
 
 export function BottomNav({ route, finesBadge }: { route: Route; finesBadge: number }) {
   return (

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Camera, Loader2, ShieldCheck, Trash2 } from 'lucide-react';
 import { Avatar } from '../components/Avatar';
+import { NotificationsCard } from '../components/NotificationsCard';
 import { useToast } from '../components/Toast';
 import type { ClubData } from '../hooks/useClubData';
 import * as api from '../lib/api';
@@ -119,6 +120,8 @@ function ProfileForm({ data, player }: { data: ClubData; player: Player }) {
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
         </div>
       </section>
+
+      <NotificationsCard player={player} />
 
       <section className="card space-y-3">
         <label className="flex items-start gap-3 rounded-xl bg-slate-50 p-3 text-sm">

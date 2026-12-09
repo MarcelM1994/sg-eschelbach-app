@@ -24,10 +24,17 @@
     {
       "path": "/api/sync-fussballde",
       "schedule": "17 2 * * *"
+    },
+    {
+      "path": "/api/reminders",
+      "schedule": "13 8 * * *"
     }
   ],
   "functions": {
     "api/sync-fussballde.ts": {
+      "maxDuration": 60
+    },
+    "api/reminders.ts": {
       "maxDuration": 60
     }
   }

@@ -124,7 +124,7 @@ export function EventsPage({ data, currentPlayer, isAdmin, onNeedPlayer, banner 
               currentPlayer={currentPlayer}
               isAdmin={isAdmin}
               onRespond={onRespond}
-              onAdminSet={isAdmin ? data.setAttendance : undefined}
+              onAdminSet={isAdmin ? (e, p, s, r) => data.setAttendance(e, p, s, r, true) : undefined}
               onNeedPlayer={onNeedPlayer}
               defaultExpanded={e.id === firstUpcomingId}
             />

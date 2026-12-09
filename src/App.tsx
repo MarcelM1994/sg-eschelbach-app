@@ -17,10 +17,12 @@ import { ProfilePage } from './pages/ProfilePage';
 import { TeamPage } from './pages/TeamPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { useTables } from './hooks/useTables';
+import { CalendarPage } from './pages/CalendarPage';
+import { syncPushPlayer } from './lib/push';
 
 const ROUTES: [string, Route][] = [
   ['#/admin', 'admin'], ['#/strafen', 'fines'], ['#/statistik', 'stats'], ['#/termine', 'events'],
-  ['#/tabelle', 'tables'], ['#/mehr', 'more'], ['#/profil', 'profile'], ['#/team', 'team'], ['#/datenschutz', 'privacy'],
+  ['#/tabelle', 'tables'], ['#/mehr', 'more'], ['#/profil', 'profile'], ['#/team', 'team'], ['#/datenschutz', 'privacy'], ['#/kalender', 'calendar'],
 ];
 const parseRoute = (): Route => ROUTES.find(([h]) => window.location.hash.startsWith(h))?.[1] ?? 'home';
 
@@ -78,6 +80,7 @@ export default function App() {
   const selectPlayer = (id: string | null) => {
     setSelectedPlayerId(id);
     setPlayerId(id);
+    void syncPushPlayer(id);
   };
 
   return (
@@ -86,7 +89,7 @@ export default function App() {
       {route === 'admin' ? (
         <AdminPage data={data} unlocked={admin} onUnlock={setAdmin} />
       ) : route === 'fines' ? (
-        <FinesPage kasse={kasse} players={data.players} currentPlayer={currentPlayer} isAdmin={admin} onNeedPlayer={openPicker} />
+        <FinesPage kasse={kasse} players={data.players} events={data.events} attendances={data.attendances} currentPlayer={currentPlayer} isAdmin={admin} onNeedPlayer={openPicker} />
       ) : route === 'stats' ? (
         <StatsPage players={data.players} currentPlayer={currentPlayer} version={data.attendances} />
       ) : route === 'tables' ? (
@@ -97,6 +100,8 @@ export default function App() {
         <ProfilePage data={data} currentPlayer={currentPlayer} onNeedPlayer={openPicker} />
       ) : route === 'team' ? (
         <TeamPage players={data.players} currentPlayer={currentPlayer} />
+      ) : route === 'calendar' ? (
+        <CalendarPage />
       ) : route === 'privacy' ? (
         <PrivacyPage />
       ) : route === 'events' ? (

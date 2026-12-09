@@ -9,12 +9,13 @@ import { FineDialog } from '../kasse/FineDialog';
 import { CatalogAdmin } from '../kasse/CatalogAdmin';
 import { CashAdmin } from '../kasse/CashAdmin';
 import { KasseSettings } from '../kasse/KasseSettings';
+import { SuggestionsAdmin, useSuggestions } from '../kasse/SuggestionsAdmin';
 import { kasseTotals, type KasseState } from '../hooks/useKasse';
 import * as api from '../lib/api';
 import { formatEuro, paypalLink } from '../lib/money';
 import { formatDate } from '../lib/time';
 import { copyToClipboard } from '../lib/whatsapp';
-import type { Fine, Player } from '../lib/types';
+import type { Attendance, ClubEvent, Fine, Player } from '../lib/types';
 import { FINE_STATUS_LABELS } from '../lib/types';
 
 const CASHIER_KEY = 'sge-cashier-unlocked';
@@ -22,12 +23,14 @@ const CASHIER_KEY = 'sge-cashier-unlocked';
 interface Props {
   kasse: KasseState;
   players: Player[];
+  events: ClubEvent[];
+  attendances: Attendance[];
   currentPlayer: Player | null;
   isAdmin: boolean;
   onNeedPlayer: () => void;
 }
 
-export function FinesPage({ kasse, players, currentPlayer, isAdmin, onNeedPlayer }: Props) {
+export function FinesPage({ kasse, players, events, attendances, currentPlayer, isAdmin, onNeedPlayer }: Props) {
   const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem(CASHIER_KEY) === '1');
   const cashier = isAdmin || unlocked;
   const [view, setView] = useState<'me' | 'kasse'>(cashier ? 'kasse' : 'me');
@@ -81,6 +84,8 @@ export function FinesPage({ kasse, players, currentPlayer, isAdmin, onNeedPlayer
         <CashierArea
           kasse={kasse}
           players={players}
+          events={events}
+          attendances={attendances}
           onLock={() => {
             sessionStorage.removeItem(CASHIER_KEY);
             setCashier(false);
@@ -295,9 +300,12 @@ function CashierGate({ cashierPin, onSuccess }: { cashierPin?: string; onSuccess
 // ---------------------------------------------------------------------------
 // Kassier-Sicht
 // ---------------------------------------------------------------------------
-type CashierTab = 'fines' | 'players' | 'cash' | 'catalog' | 'settings';
+type CashierTab = 'fines' | 'suggest' | 'players' | 'cash' | 'catalog' | 'settings';
 
-function CashierArea({ kasse, players, onLock, canLock }: { kasse: KasseState; players: Player[]; onLock: () => void; canLock: boolean }) {
+function CashierArea({ kasse, players, events, attendances, onLock, canLock }: {
+  kasse: KasseState; players: Player[]; events: ClubEvent[]; attendances: Attendance[]; onLock: () => void; canLock: boolean;
+}) {
+  const suggestions = useSuggestions(kasse, events, players, attendances);
   const toast = useToast();
   const [tab, setTab] = useState<CashierTab>('fines');
   const [filter, setFilter] = useState<'OPEN' | 'REPORTED' | 'ALL'>('OPEN');
@@ -357,6 +365,7 @@ function CashierArea({ kasse, players, onLock, canLock }: { kasse: KasseState; p
   const now = () => new Date().toISOString();
   const tabs: { id: CashierTab; label: string }[] = [
     { id: 'fines', label: reportedCount ? `Strafen (${reportedCount})` : 'Strafen' },
+    { id: 'suggest', label: suggestions.list.length ? `Vorschläge (${suggestions.list.length})` : 'Vorschläge' },
     { id: 'players', label: 'Spieler' },
     { id: 'cash', label: 'Kasse' },
     { id: 'catalog', label: 'Katalog' },
@@ -446,6 +455,7 @@ function CashierArea({ kasse, players, onLock, canLock }: { kasse: KasseState; p
       {tab === 'players' && (
         <PlayerTotals kasse={kasse} players={players} onPick={(id) => { setPlayerFilter(id); setFilter('ALL'); setTab('fines'); }} />
       )}
+      {tab === 'suggest' && <SuggestionsAdmin kasse={kasse} s={suggestions} />}
       {tab === 'cash' && <CashAdmin kasse={kasse} />}
       {tab === 'catalog' && <CatalogAdmin kasse={kasse} />}
       {tab === 'settings' && <KasseSettings kasse={kasse} />}

@@ -15,7 +15,7 @@ import { config } from '../config';
 const C_DANGER = '#e06666', C_CHANCE = '#3fa66a';
 
 const ownLabelOf = (squad: string) => (squad === '2. Mannschaft' ? `${config.clubShortName} II` : config.clubShortName);
-/** Eigene Mannschaft immer als "SG 2000" bzw. "SG 2000 II" anzeigen */
+/** Eigene Mannschaft immer als "SG 2000 Eschelbach" bzw. "SG 2000 Eschelbach II" anzeigen */
 const nameOf = (t: TeamGoals, squad: string) => (t.own ? ownLabelOf(squad) : t.team);
 
 export function GoalAnalysisPage({ events }: { events: ClubEvent[] }) {

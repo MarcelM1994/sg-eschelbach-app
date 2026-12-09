@@ -6,7 +6,7 @@
 import opentype from 'opentype.js';
 
 const BASE = 'https://www.fussball.de';
-const UA = 'Mozilla/5.0 (compatible; SG-Eschelbach-Teamplaner/1.0)';
+const UA = 'Mozilla/5.0 (compatible; SG2000-Vereins-App/1.0)';
 
 export interface FbdeMatch {
   id: string;

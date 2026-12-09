@@ -41,16 +41,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (team) q += `&squad=in.(BOTH,${encodeURIComponent(`"${team}"`)})`;
     if (!withTrainings) q += '&event_type=eq.MATCH';
     const events = await rest<Ev[]>(q);
-    const name = `SG 2000${team ? ` – ${team}` : ''}${withTrainings ? '' : ' (Spiele)'}`;
+    const name = `SG 2000 Eschelbach${team ? ` – ${team}` : ''}${withTrainings ? '' : ' (Spiele)'}`;
     const now = stamp(new Date().toISOString());
     const lines = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SG 2000 Eschelbach//Teamplaner//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SG 2000 Eschelbach//Vereins-App//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
       `X-WR-CALNAME:${esc(name)}`, 'X-WR-TIMEZONE:Europe/Berlin', 'REFRESH-INTERVAL;VALUE=DURATION:PT6H', 'X-PUBLISHED-TTL:PT6H',
     ];
     for (const e of events) {
       const start = new Date(e.starts_at);
       const end = new Date(start.getTime() + (e.event_type === 'MATCH' ? 120 : 90) * 60000);
-      const own = e.squad === '2. Mannschaft' ? 'SG 2000 II' : 'SG 2000';
+      const own = e.squad === '2. Mannschaft' ? 'SG 2000 Eschelbach II' : 'SG 2000 Eschelbach';
       let summary = e.event_type === 'MATCH' && e.opponent ? (e.is_home ? `${own} – ${e.opponent}` : `${e.opponent} – ${own}`) : e.title;
       if (e.match_status === 'FINISHED' && e.home_score != null) summary += ` (${e.home_score}:${e.away_score})`;
       if (e.match_status === 'CANCELED') summary = `ABGESAGT: ${summary}`;

@@ -14,7 +14,7 @@ import { fetchLeagueTable } from './tables.js';
 import { rest } from './rest.js';
 
 const BASE = 'https://www.fussball.de';
-const UA = 'Mozilla/5.0 (compatible; SG2000-Teamplaner/1.0)';
+const UA = 'Mozilla/5.0 (compatible; SG2000-Vereins-App/1.0)';
 
 export const INTERVALS = ['0–15', '16–30', '31–45', '46–60', '61–75', '76–90'] as const;
 

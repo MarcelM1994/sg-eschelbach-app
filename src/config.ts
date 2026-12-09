@@ -2,7 +2,7 @@ const env = import.meta.env;
 
 export const config = {
   clubName: 'SG 2000 Eschelbach',
-  clubShortName: 'SG 2000',
+  clubShortName: 'SG 2000 Eschelbach',
   /** Teil des Vereinsnamens, an dem beim fussball.de-Import Heimspiele erkannt werden */
   clubMatchKeyword: 'Eschelbach',
   homeGround: 'Sportplatz Eschelbach, Eichtersheimer Str. 5, 74889 Sinsheim-Eschelbach',

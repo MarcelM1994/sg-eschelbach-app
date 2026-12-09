@@ -3,7 +3,7 @@
  * (Endpunkt ajax.team.table.nav: Liganame + Tabelle der aktuellen Staffel).
  */
 const BASE = 'https://www.fussball.de';
-const UA = 'Mozilla/5.0 (compatible; SG2000-Teamplaner/1.0)';
+const UA = 'Mozilla/5.0 (compatible; SG2000-Vereins-App/1.0)';
 
 export interface TableRow {
   rank: number;

@@ -15,11 +15,11 @@ export function Header({ route, currentPlayer, onPickPlayer }: Props) {
     <header className="sticky top-0 z-30 bg-club-700 text-white shadow-md pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
         <a href="#/" className="flex min-w-0 items-center gap-2.5">
-          <img src="/icons/icon.svg" alt="" className="h-9 w-9 shrink-0 rounded-lg" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-sm"><img src="/icons/wappen.png" alt="Wappen SG 2000 Eschelbach" className="h-full w-full object-contain" /></span>
           <div className="min-w-0 leading-tight">
-            <div className="truncate text-base font-bold"><span className="sm:hidden">{config.clubShortName}</span><span className="hidden sm:inline">{config.clubName}</span></div>
+            <div className="truncate text-base font-bold">{config.clubShortName}</div>
             <div className="text-xs text-white/80">
-              Teamplaner{isDemoMode && <span className="ml-1 rounded bg-amber-400 px-1 text-[10px] font-bold text-slate-900">DEMO</span>}
+              Vereins-App{isDemoMode && <span className="ml-1 rounded bg-amber-400 px-1 text-[10px] font-bold text-slate-900">DEMO</span>}
             </div>
           </div>
         </a>

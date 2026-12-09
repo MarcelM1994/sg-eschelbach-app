@@ -1,5 +1,5 @@
 // Minimaler Service Worker: App-Shell cachen, Daten (Supabase/API) immer live laden.
-const CACHE = 'sge-shell-v4';
+const CACHE = 'sge-shell-v5';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -40,7 +40,7 @@ self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'SG 2000', {
+    self.registration.showNotification(data.title || 'SG 2000 Eschelbach', {
       body: data.body || '',
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',

@@ -18,7 +18,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const s = subs[0];
     await webpush.sendNotification(
       { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-      JSON.stringify({ title: 'SG 2000 ⚽', body: 'Benachrichtigungen funktionieren!', url: '/', tag: 'test' }),
+      JSON.stringify({ title: 'SG 2000 Eschelbach ⚽', body: 'Benachrichtigungen funktionieren!', url: '/', tag: 'test' }),
     );
     return res.status(200).json({ ok: true });
   } catch (err) {

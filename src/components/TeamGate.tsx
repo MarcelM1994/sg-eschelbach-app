@@ -42,8 +42,8 @@ export function TeamGate({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-club-600 to-club-900 px-4">
       <form onSubmit={submit} className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl">
-        <img src="/icons/icon.svg" alt="" className="mx-auto mb-3 h-16 w-16 rounded-2xl" />
-        <h1 className="text-xl font-bold">SG 2000 Teamplaner</h1>
+        <img src="/icons/wappen.png" alt="Wappen SG 2000 Eschelbach" className="mx-auto mb-3 h-20 w-20 object-contain" />
+        <h1 className="text-xl font-bold">SG 2000 Eschelbach<br /><span className="text-base font-semibold text-slate-500">Vereins-App</span></h1>
         <p className="mb-4 mt-1 text-sm text-slate-600">Bitte den Team-Code eingeben. Du bekommst ihn von deinem Trainer.</p>
         <div className="relative mb-3">
           <KeyRound size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

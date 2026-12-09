@@ -31,7 +31,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     cache = 'public, s-maxage=86400, max-age=86400';
   }
 
-  const upstream = await fetch(upstreamUrl, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SG2000-Teamplaner/1.0)' } });
+  const upstream = await fetch(upstreamUrl, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SG2000-Vereins-App/1.0)' } });
   const type = upstream.headers.get('content-type') ?? '';
   if (!upstream.ok || !type.startsWith('image/')) return res.status(404).send('Bild nicht verfügbar');
   res.setHeader('Content-Type', type);

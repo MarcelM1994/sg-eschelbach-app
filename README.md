@@ -1,4 +1,4 @@
-# SG 2000 Eschelbach (Baden) – Teamplaner
+# SG 2000 Eschelbach (Baden) – Vereins-App
 
 Mobile-first Web-App (PWA) für die **1. und 2. Mannschaft**: Termine, 1-Klick Zu-/Absagen, Live-Kaderübersicht, Trainer-Bereich mit WhatsApp-Export, fussball.de-Import und Social-Media-Studio.
 

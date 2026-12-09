@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BellRing, Copy, KeyRound, Loader2, RefreshCw } from 'lucide-react';
+import { BellRing, Copy, Instagram, KeyRound, Loader2, RefreshCw } from 'lucide-react';
 import { effectiveAdminPin } from '../config';
 import { rememberTeamCodeHash } from '../components/TeamGate';
 import { useToast } from '../components/Toast';
@@ -14,9 +14,10 @@ export function AppSetup() {
   const [push, setPush] = useState<{ configured: boolean } | null>(null);
   const [keys, setKeys] = useState<{ publicKey: string; privateKey: string } | null>(null);
   const [dry, setDry] = useState<string | null>(null);
+  const [insta, setInsta] = useState<string | null>(null);
 
   useEffect(() => {
-    api.fetchSettings().then(setSettings).catch(() => setSettings({}));
+    api.fetchSettings().then((s) => { setSettings(s); setInsta(s.instagram ?? ''); }).catch(() => setSettings({}));
     void getPushConfig().then(setPush);
   }, []);
 
@@ -59,6 +60,29 @@ export function AppSetup() {
             {settings.team_code_hash && <button onClick={() => saveCode(null)} className="text-sm text-slate-500 underline">Team-Code entfernen</button>}
           </>
         )}
+      </section>
+
+      <section className="card space-y-2">
+        <h2 className="flex items-center gap-2 font-bold"><Instagram size={18} className="text-club-600" /> Instagram</h2>
+        <p className="text-sm text-slate-600">Name des Instagram-Profils – erscheint als Link auf der Startseite. Leer lassen = kein Link.</p>
+        <div className="flex gap-2">
+          <input className="input" placeholder="z. B. sg2000eschelbach" value={insta ?? ''} onChange={(e) => setInsta(e.target.value)} autoCapitalize="none" />
+          <button
+            onClick={async () => {
+              const name = (insta ?? '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?].*$/, '').replace(/^@/, '');
+              try {
+                await api.saveSetting('instagram', name);
+                setInsta(name);
+                toast(name ? 'Instagram gespeichert' : 'Instagram-Link entfernt');
+              } catch (err) {
+                toast(`Fehler: ${err instanceof Error ? err.message : err}`, 'error');
+              }
+            }}
+            className="btn-primary shrink-0"
+          >
+            Speichern
+          </button>
+        </div>
       </section>
 
       <section className="card space-y-2">

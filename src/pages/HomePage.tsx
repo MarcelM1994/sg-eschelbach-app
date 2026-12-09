@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CalendarDays, Cake, ChevronRight, Clock, Loader2, MapPin, Trophy, Users } from 'lucide-react';
+import { CalendarDays, Cake, ChevronRight, Clock, Instagram, Loader2, MapPin, Trophy, Users } from 'lucide-react';
 import { config } from '../config';
 import { Avatar } from '../components/Avatar';
 import { EventCard } from '../components/EventCard';
@@ -20,6 +20,8 @@ interface Props {
   isAdmin: boolean;
   onNeedPlayer: () => void;
   banner?: React.ReactNode;
+  /** Instagram-Name ohne @ (Trainer-Bereich → Setup) */
+  instagram?: string;
 }
 
 const ownName = (s: Squad) => (s === '2. Mannschaft' ? `${config.clubShortName} II` : config.clubShortName);
@@ -31,7 +33,7 @@ function countdown(iso: string): string {
   return days > 0 ? `in ${days} Tagen` : '';
 }
 
-export function HomePage({ data, tables, currentPlayer, isAdmin, onNeedPlayer, banner }: Props) {
+export function HomePage({ data, tables, currentPlayer, isAdmin, onNeedPlayer, banner, instagram }: Props) {
   const perSquad = useMemo(
     () =>
       SQUADS.map((squad) => {
@@ -72,6 +74,22 @@ export function HomePage({ data, tables, currentPlayer, isAdmin, onNeedPlayer, b
           ),
         )}
       </div>
+
+      {instagram && (
+        <a
+          href={`https://www.instagram.com/${encodeURIComponent(instagram)}/`}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#f58529] via-[#dd2a7b] to-[#8134af] p-3 text-white shadow-sm"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20"><Instagram size={22} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold">Folge uns auf Instagram</span>
+            <span className="block truncate text-xs text-white/85">@{instagram} · Spieltage, Ergebnisse & mehr</span>
+          </span>
+          <ChevronRight size={18} />
+        </a>
+      )}
 
       {birthdays.length > 0 && (
         <section className="card mt-4">

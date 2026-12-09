@@ -107,7 +107,7 @@ export default function App() {
       ) : route === 'events' ? (
         <EventsPage data={data} currentPlayer={currentPlayer} isAdmin={admin} onNeedPlayer={openPicker} banner={fineBanner} />
       ) : (
-        <HomePage data={data} tables={tables} currentPlayer={currentPlayer} isAdmin={admin} onNeedPlayer={openPicker} banner={fineBanner} />
+        <HomePage data={data} tables={tables} currentPlayer={currentPlayer} isAdmin={admin} onNeedPlayer={openPicker} banner={fineBanner} instagram={kasse.settings.instagram || undefined} />
       )}
       <BottomNav route={route} finesBadge={newFines.length || myOpenFines.length} />
       {pickerOpen && (

@@ -195,11 +195,16 @@ function NextMatch({ event, squad, last, table, data }: {
         <span>
           ✅ <b>{roster.yesPlayers}</b> Zusagen <span className="text-white/70">({roster.yesGK} TW)</span> · {roster.open.length} offen
         </span>
+        <span className="flex shrink-0 gap-1.5">
+        <a href={`#/toranalyse${squad === '2. Mannschaft' ? '/2' : ''}`} className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white">
+          Gegnercheck
+        </a>
         {event.location && (
           <a href={mapsUrl(event.location)} target="_blank" rel="noreferrer" className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold text-club-700">
             Route
           </a>
         )}
+        </span>
       </div>
       {last && (
         <div className="bg-black/15 px-4 py-2 text-xs text-white/80">

@@ -2,7 +2,7 @@ import { CalendarDays, Home, Menu, Receipt, Trophy } from 'lucide-react';
 
 export type Route =
   | 'home' | 'events' | 'tables' | 'fines' | 'more'
-  | 'stats' | 'admin' | 'profile' | 'team' | 'privacy' | 'calendar';
+  | 'stats' | 'admin' | 'profile' | 'team' | 'privacy' | 'calendar' | 'goals';
 
 const items: { route: Route; href: string; label: string; icon: React.ReactNode }[] = [
   { route: 'home', href: '#/', label: 'Start', icon: <Home size={22} /> },
@@ -19,7 +19,7 @@ export function BottomNav({ route, finesBadge }: { route: Route; finesBadge: num
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <div className="mx-auto grid max-w-3xl grid-cols-5">
         {items.map((it) => {
-          const active = it.route === 'more' ? MORE_ROUTES.includes(route) : route === it.route;
+          const active = it.route === 'more' ? MORE_ROUTES.includes(route) : it.route === 'tables' ? route === 'tables' || route === 'goals' : route === it.route;
           return (
             <a
               key={it.route}

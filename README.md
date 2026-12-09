@@ -227,3 +227,17 @@ müsste auf Supabase-Login umgestellt werden.
    Erinnerungen: Cron `/api/reminders` täglich 08:13 UTC. Neue Strafen: sofort.
 3. Kalender-Abo: `/api/calendar?team=1|2&trainings=0|1` (Mehr → Kalender abonnieren).
 4. Team-Code: Trainer-Bereich → Setup. Wird als SHA-256-Hash in `app_settings` gespeichert.
+
+## Update 5: Toranalyse
+
+Neue Seite **Toranalyse** (Tabelle → „Toranalyse“, Mehr → „Toranalyse“, Startseite → „Gegnercheck“):
+Tore und Gegentore aller Teams der Liga in 15-Minuten-Abschnitten, für beide Mannschaften.
+
+- **Nächstes Spiel:** Vergleich mit dem Gegner (alle Spiele oder Spielort-Vergleich), Gefahren- und Chancenfenster, automatischer Gegnercheck.
+- **Team-Auswertung:** beliebiges Team, Vergleich, Heim/Auswärts, Summen oder Ø pro Spiel, Prozent- und Halbzeittabelle.
+- **Alle Teams** und **Summen pro Team**.
+
+Die Daten kommen von `/api/goal-analysis?squad=1|2` direkt aus den Spielberichten auf fussball.de
+(Kreuztabelle der Staffel → Spielseiten → Torminuten) und aktualisieren sich von selbst.
+Damit jedes Spiel nur einmal abgerufen wird, im Supabase SQL Editor einmalig
+`supabase/migrations/005_toranalyse.sql` ausführen (ohne die Tabelle funktioniert es auch, nur langsamer).

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Loader2 } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronRight, Loader2, Target } from 'lucide-react';
 import { Segmented } from '../components/Segmented';
 import type { LeagueTable } from '../hooks/useTables';
 import { formatDate, formatTime } from '../lib/time';
@@ -24,6 +24,14 @@ export function TablesPage({ tables, error }: { tables: LeagueTable[] | null; er
         <>
           <h1 className="mb-2 text-lg font-bold">{table.league}</h1>
           <LeagueTableView table={table} />
+          <a href={`#/toranalyse${squad === '2. Mannschaft' ? '/2' : ''}`} className="card mt-3 flex items-center gap-3 !py-3">
+            <Target size={20} className="shrink-0 text-club-600" />
+            <span className="flex-1">
+              <span className="block font-semibold">Toranalyse</span>
+              <span className="block text-xs text-slate-500">Wann fallen die Tore? 15-Minuten-Abschnitte und Gegnercheck</span>
+            </span>
+            <ChevronRight size={18} className="text-slate-400" />
+          </a>
           <p className="mt-2 text-xs text-slate-500">
             Quelle: fussball.de · Stand {formatDate(table.fetchedAt)}, {formatTime(table.fetchedAt)} Uhr
             {error && ' · (offline – letzter bekannter Stand)'}

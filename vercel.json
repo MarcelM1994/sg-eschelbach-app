@@ -36,6 +36,9 @@
     },
     "api/reminders.ts": {
       "maxDuration": 60
+    },
+    "api/goal-analysis.ts": {
+      "maxDuration": 60
     }
   }
 }

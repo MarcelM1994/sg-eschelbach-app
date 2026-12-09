@@ -12,6 +12,7 @@ import { FinesPage } from './pages/FinesPage';
 import { StatsPage } from './pages/StatsPage';
 import { HomePage } from './pages/HomePage';
 import { TablesPage } from './pages/TablesPage';
+import { GoalAnalysisPage } from './pages/GoalAnalysisPage';
 import { MorePage } from './pages/MorePage';
 import { ProfilePage } from './pages/ProfilePage';
 import { TeamPage } from './pages/TeamPage';
@@ -22,7 +23,7 @@ import { syncPushPlayer } from './lib/push';
 
 const ROUTES: [string, Route][] = [
   ['#/admin', 'admin'], ['#/strafen', 'fines'], ['#/statistik', 'stats'], ['#/termine', 'events'],
-  ['#/tabelle', 'tables'], ['#/mehr', 'more'], ['#/profil', 'profile'], ['#/team', 'team'], ['#/datenschutz', 'privacy'], ['#/kalender', 'calendar'],
+  ['#/tabelle', 'tables'], ['#/mehr', 'more'], ['#/profil', 'profile'], ['#/team', 'team'], ['#/datenschutz', 'privacy'], ['#/kalender', 'calendar'], ['#/toranalyse', 'goals'],
 ];
 const parseRoute = (): Route => ROUTES.find(([h]) => window.location.hash.startsWith(h))?.[1] ?? 'home';
 
@@ -92,6 +93,8 @@ export default function App() {
         <FinesPage kasse={kasse} players={data.players} events={data.events} attendances={data.attendances} currentPlayer={currentPlayer} isAdmin={admin} onNeedPlayer={openPicker} />
       ) : route === 'stats' ? (
         <StatsPage players={data.players} currentPlayer={currentPlayer} version={data.attendances} />
+      ) : route === 'goals' ? (
+        <GoalAnalysisPage events={data.events} />
       ) : route === 'tables' ? (
         <TablesPage tables={tables} error={tablesError} />
       ) : route === 'more' ? (

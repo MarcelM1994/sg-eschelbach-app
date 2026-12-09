@@ -31,7 +31,7 @@ const DIGITS: Record<string, string> = {
   zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', hyphen: '-',
 };
 
-async function loadFontMap(fontId: string): Promise<Map<number, string>> {
+export async function loadFontMap(fontId: string): Promise<Map<number, string>> {
   const buf = await (await get(`${BASE}/export.fontface/-/format/woff/id/${fontId}/type/font`)).arrayBuffer();
   const font = opentype.parse(buf);
   const map = new Map<number, string>();
@@ -44,7 +44,7 @@ async function loadFontMap(fontId: string): Promise<Map<number, string>> {
   return map;
 }
 
-const decodeEntities = (s: string) =>
+export const decodeEntities = (s: string) =>
   s
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
@@ -54,7 +54,7 @@ const decodeEntities = (s: string) =>
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>');
 
-const stripTags = (s: string) => decodeEntities(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+export const stripTags = (s: string) => decodeEntities(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 export const cleanName = (s: string) => s.replace(/​/g, '').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim();
 
 /** Spielplan einer Mannschaft im Zeitraum [from, to] (YYYY-MM-DD). */

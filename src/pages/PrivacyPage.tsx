@@ -20,7 +20,7 @@ export function PrivacyPage() {
         <h2 className="font-semibold text-slate-900">Wo liegen die Daten?</h2>
         <p>
           Die Daten liegen in einer Datenbank bei Supabase, die App wird über Vercel ausgeliefert.
-          Spielpläne und Tabellen werden von fussball.de abgerufen. Bei der PayPal-Zahlung gelten die Datenschutzbestimmungen von PayPal.
+          Spielpläne, Tabellen, Torminuten und Vereinswappen werden von fussball.de abgerufen – über den Server der App, die Handys verbinden sich dabei nicht selbst mit fussball.de. Bei der PayPal-Zahlung gelten die Datenschutzbestimmungen von PayPal.
         </p>
         <h2 className="font-semibold text-slate-900">Wer kann die Daten sehen?</h2>
         <p>

@@ -7,6 +7,7 @@ export interface TeamGoals {
   team: string;
   rank: number;
   own: boolean;
+  logoId?: string | null;
   games: number;
   gamesHome: number;
   gamesAway: number;

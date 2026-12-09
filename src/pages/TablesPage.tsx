@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronRight, Loader2, Target } from 'lucide-react';
 import { Segmented } from '../components/Segmented';
+import { ClubLogo } from '../components/ClubLogo';
 import type { LeagueTable } from '../hooks/useTables';
 import { formatDate, formatTime } from '../lib/time';
 import { config } from '../config';
@@ -82,7 +83,12 @@ export function LeagueTableView({ table, around }: { table: LeagueTable; around?
               <td className="py-2 pl-3">
                 <span className="flex items-center gap-0.5">{r.rank}.{!r.own && <Trend t={r.trend} />}</span>
               </td>
-              <td className="py-2 pr-1 leading-tight">{r.own ? ownLabel : r.team}</td>
+              <td className="py-2 pr-1 leading-tight">
+                <span className="flex items-center gap-2">
+                  <ClubLogo id={r.logoId} name={r.team} size={22} className={r.own ? 'rounded-full bg-white p-0.5' : ''} />
+                  <span>{r.own ? ownLabel : r.team}</span>
+                </span>
+              </td>
               <td className="px-1 py-2 text-right">{r.played}</td>
               <td className="hidden px-1 py-2 text-right sm:table-cell">{r.won}</td>
               <td className="hidden px-1 py-2 text-right sm:table-cell">{r.drawn}</td>

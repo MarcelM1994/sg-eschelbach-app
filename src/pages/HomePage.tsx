@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { CalendarDays, Cake, ChevronRight, Clock, Loader2, MapPin, Trophy, Users } from 'lucide-react';
 import { config } from '../config';
 import { Avatar } from '../components/Avatar';
@@ -160,8 +160,8 @@ function NextMatch({ event, squad, last, table, data }: {
   const ownRow = table?.rows.find((r) => r.own);
   const oppRow = findRow(table, event.opponent);
   const home = event.is_home !== false;
-  const left = { name: home ? ownName(squad) : event.opponent ?? 'Gegner', rank: home ? ownRow?.rank : oppRow?.rank, own: home };
-  const right = { name: home ? event.opponent ?? 'Gegner' : ownName(squad), rank: home ? oppRow?.rank : ownRow?.rank, own: !home };
+  const left = { name: home ? ownName(squad) : event.opponent ?? 'Gegner', rank: home ? ownRow?.rank : oppRow?.rank, own: home, logoId: home ? ownRow?.logoId : oppRow?.logoId };
+  const right = { name: home ? event.opponent ?? 'Gegner' : ownName(squad), rank: home ? oppRow?.rank : ownRow?.rank, own: !home, logoId: home ? oppRow?.logoId : ownRow?.logoId };
 
   return (
     <article className="overflow-hidden rounded-2xl bg-gradient-to-br from-club-600 to-club-900 text-white shadow-md">
@@ -216,12 +216,19 @@ function NextMatch({ event, squad, last, table, data }: {
   );
 }
 
-function Team({ name, rank, own }: { name: string; rank?: number; own: boolean }) {
+function Team({ name, rank, own, logoId }: { name: string; rank?: number; own: boolean; logoId?: string | null }) {
+  const [logoFailed, setLogoFailed] = useState(false);
   return (
     <div className="min-w-0">
-      <div className={`mx-auto mb-1.5 flex h-12 w-12 items-center justify-center rounded-full text-sm font-black ${own ? 'bg-white text-club-700' : 'bg-white/20 text-white'}`}>
-        {own ? '2000' : name.replace(/^(SV|TSV|FC|SG|SpG|VfB|VfL|FV|FVS|SC|TSG|SpVgg)\s+/i, '').slice(0, 2).toUpperCase()}
-      </div>
+      {logoId && !logoFailed ? (
+        <div className="mx-auto mb-1.5 flex h-14 w-14 items-center justify-center rounded-full bg-white p-1.5 shadow-sm">
+          <img src={`/api/club-logo?id=${logoId}&s=2`} alt="" className="h-full w-full object-contain" onError={() => setLogoFailed(true)} />
+        </div>
+      ) : (
+        <div className={`mx-auto mb-1.5 flex h-14 w-14 items-center justify-center rounded-full text-sm font-black ${own ? 'bg-white text-club-700' : 'bg-white/20 text-white'}`}>
+          {own ? '2000' : name.replace(/^(SV|TSV|FC|SG|SpG|VfB|VfL|FV|FVS|SC|TSG|SpVgg)\s+/i, '').slice(0, 2).toUpperCase()}
+        </div>
+      )}
       <div className="line-clamp-2 text-sm font-bold leading-tight">{name}</div>
       {rank != null && <div className="text-xs text-white/70">{rank}. Platz</div>}
     </div>

@@ -36,6 +36,7 @@ export interface TeamGoals {
   team: string;
   rank: number;
   own: boolean;
+  logoId: string | null;
   games: number;
   gamesHome: number;
   gamesAway: number;
@@ -198,7 +199,7 @@ export async function buildGoalAnalysis(teamId: string, squad: string, budgetMs 
   const teams = new Map<string, TeamGoals>();
   for (const r of table.rows) {
     teams.set(norm(r.team), {
-      team: r.team, rank: r.rank, own: r.own, games: 0, gamesHome: 0, gamesAway: 0,
+      team: r.team, rank: r.rank, own: r.own, logoId: r.logoId, games: 0, gamesHome: 0, gamesAway: 0,
       home: { for: zero(), against: zero() }, away: { for: zero(), against: zero() },
     });
   }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Loader2, Target } from 'lucide-react';
 import { Segmented } from '../components/Segmented';
+import { ClubLogo } from '../components/ClubLogo';
 import { GoalBars, GoalLegend, scaleOf, type BarSeries } from '../components/GoalBars';
 import { useGoalAnalysis } from '../hooks/useGoalAnalysis';
 import {
@@ -137,7 +138,13 @@ function NextMatchSection({ data, squad, next, own, opp }: { data: GoalAnalysis;
   return (
     <section className="card mb-6">
       <div className="text-xs font-semibold uppercase tracking-wide text-club-600">Nächstes Spiel{next.competition && !isLeague ? ` · ${next.competition}` : ''}</div>
-      <h2 className="text-base font-bold">{title}</h2>
+      <h2 className="flex items-center gap-2 text-base font-bold">
+        {opp && opp !== own && <span className="flex -space-x-1.5">
+          <ClubLogo id={(isHome ? own : opp).logoId} name={(isHome ? own : opp).team} size={26} />
+          <ClubLogo id={(isHome ? opp : own).logoId} name={(isHome ? opp : own).team} size={26} />
+        </span>}
+        <span>{title}</span>
+      </h2>
       <p className="mb-3 text-sm text-slate-500">
         {formatWeekdayLong(next.starts_at)}, {formatDayMonth(next.starts_at)} · {formatTime(next.starts_at)} Uhr · {isHome ? 'Heimspiel' : 'Auswärtsspiel'}
       </p>
@@ -283,7 +290,7 @@ function AllTeams({ data, squad }: { data: GoalAnalysis; squad: Squad }) {
           const v = viewOf(t, 'all');
           return (
             <div key={t.team} className={`card !p-3 ${t.own ? 'ring-2 ring-club-500' : ''}`}>
-              <h3 className="mb-1 text-sm font-semibold">{t.rank}. {nameOf(t, squad)} <span className="font-normal text-slate-500">· {sum(v.for)}:{sum(v.against)} in {v.games} Sp.</span></h3>
+              <h3 className="mb-1 flex items-center gap-1.5 text-sm font-semibold"><ClubLogo id={t.logoId} name={t.team} size={20} />{t.rank}. {nameOf(t, squad)} <span className="font-normal text-slate-500">· {sum(v.for)}:{sum(v.against)} in {v.games} Sp.</span></h3>
               <GoalBars series={[{ label: t.team, for: v.for, against: v.against }]} small interactive={false} height={150} {...scale} />
             </div>
           );
@@ -323,8 +330,8 @@ function Totals({ data, squad }: { data: GoalAnalysis; squad: Squad }) {
               const f = sum(v.for), a = sum(v.against);
               return (
                 <tr key={t.team} className={`border-t border-slate-100 ${t.own ? 'bg-club-50 font-semibold' : ''}`}>
-                  <td className="py-1.5 pl-3">{t.rank}</td>
-                  <td className="min-w-[8rem] py-1.5">{nameOf(t, squad)}</td>
+                  <td className="py-1.5 pl-3 pr-2">{t.rank}</td>
+                  <td className="min-w-[8rem] py-1.5"><span className="flex items-center gap-1.5"><ClubLogo id={t.logoId} name={t.team} size={18} />{nameOf(t, squad)}</span></td>
                   <td className="px-1.5 text-right">{t.games}</td>
                   <td className="whitespace-nowrap px-1.5 text-right">{f}:{a}</td>
                   <td className="whitespace-nowrap px-1.5 text-right">{sum(t.home.for)}:{sum(t.home.against)}</td>

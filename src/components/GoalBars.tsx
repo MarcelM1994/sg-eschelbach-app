@@ -59,7 +59,8 @@ export function GoalBars({
         {highlights.map((h) => (
           <g key={h.label + h.i}>
             <rect x={m.l + h.i * gw + 1} y={m.t - 16} width={gw - 2} height={plotH + 16} rx="4" fill={h.color} opacity="0.13" />
-            <text x={m.l + h.i * gw + gw / 2} y={m.t - 5} textAnchor="middle" fontSize="9" fontWeight="700" fill={h.color}>{h.label}</text>
+            <text x={h.i === 5 ? W - m.r - 2 : h.i === 0 ? m.l + 2 : m.l + h.i * gw + gw / 2} y={m.t - 5}
+              textAnchor={h.i === 5 ? 'end' : h.i === 0 ? 'start' : 'middle'} fontSize="9" fontWeight="700" fill={h.color}>{h.label}</text>
           </g>
         ))}
         {ticks.map((t) => (

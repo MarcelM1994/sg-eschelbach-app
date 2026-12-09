@@ -12,6 +12,7 @@ export interface TableRow {
   points: number;
   own: boolean;
   trend: 'up' | 'down' | 'same' | null;
+  logoId?: string | null;
 }
 export interface LeagueTable {
   squad: string;

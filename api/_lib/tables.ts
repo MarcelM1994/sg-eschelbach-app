@@ -17,6 +17,8 @@ export interface TableRow {
   points: number;
   own: boolean;
   trend: 'up' | 'down' | 'same' | null;
+  /** Vereins-ID für das Wappen (/api/club-logo?id=…) */
+  logoId: string | null;
 }
 
 export interface LeagueTable {
@@ -66,6 +68,7 @@ export async function fetchLeagueTable(teamId: string, squad: string): Promise<L
       diff: +nums[5],
       points: +nums[6],
       own: /\bown\b/.test(cls) || body.includes(teamId),
+      logoId: body.match(/getLogo\/format\/\d+\/id\/([A-Z0-9]{32})/)?.[1] ?? null,
       trend: icon.includes('up') ? 'up' : icon.includes('down') ? 'down' : icon.includes('right') ? 'same' : null,
     });
   }

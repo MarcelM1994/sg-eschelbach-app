@@ -98,3 +98,30 @@ export function relativeDayLabel(iso: string): string | null {
   if (eventDay === addDays(today, -1)) return 'Gestern';
   return null;
 }
+
+/**
+ * Abstimmungsschluss für Spieler:
+ *  - Training: 15:00 Uhr am Trainingstag
+ *  - Spiel: 24 Stunden vor Anpfiff
+ *  - sonstige Termine: Terminbeginn
+ * Danach können nur noch Trainer Rückmeldungen ändern.
+ */
+export function responseDeadline(event: { event_type: string; starts_at: string }): Date {
+  const start = new Date(event.starts_at);
+  if (event.event_type === 'MATCH') return new Date(start.getTime() - 24 * 3600000);
+  if (event.event_type === 'TRAINING') {
+    const p = berlinParts(start);
+    const cutoff = new Date(berlinToIso(p.y, p.m, p.d, 15, 0));
+    return cutoff < start ? cutoff : start;
+  }
+  return start;
+}
+
+export const isResponseClosed = (event: { event_type: string; starts_at: string }) =>
+  responseDeadline(event).getTime() <= Date.now();
+
+/** "Mo 13.10., 15:00 Uhr" */
+export function formatDeadline(d: Date): string {
+  const iso = d.toISOString();
+  return `${formatWeekday(iso)} ${formatDayMonth(iso)}, ${formatTime(iso)} Uhr`;
+}

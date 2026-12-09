@@ -15,9 +15,11 @@ interface Props {
   currentPlayer: Player | null;
   isAdmin: boolean;
   onNeedPlayer: () => void;
+  /** z. B. Hinweis auf offene Strafen */
+  banner?: React.ReactNode;
 }
 
-export function EventsPage({ data, currentPlayer, isAdmin, onNeedPlayer }: Props) {
+export function EventsPage({ data, currentPlayer, isAdmin, onNeedPlayer, banner }: Props) {
   const [squad, setSquad] = useState<SquadFilter>(() => (localStorage.getItem('sge-filter-squad') as SquadFilter) || 'ALL');
   const [type, setType] = useState<TypeFilter>('ALL');
   const [time, setTime] = useState<TimeFilter>('UPCOMING');
@@ -86,6 +88,8 @@ export function EventsPage({ data, currentPlayer, isAdmin, onNeedPlayer }: Props
         </div>
       </div>
 
+      {banner}
+
       {!currentPlayer && !data.loading && (
         <button
           onClick={onNeedPlayer}
@@ -120,6 +124,7 @@ export function EventsPage({ data, currentPlayer, isAdmin, onNeedPlayer }: Props
               currentPlayer={currentPlayer}
               isAdmin={isAdmin}
               onRespond={onRespond}
+              onAdminSet={isAdmin ? data.setAttendance : undefined}
               onNeedPlayer={onNeedPlayer}
               defaultExpanded={e.id === firstUpcomingId}
             />

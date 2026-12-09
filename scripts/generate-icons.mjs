@@ -19,7 +19,7 @@ const page = await browser.newPage();
 for (const t of targets) {
   const inner = Math.round(t.size * (1 - t.pad * 2));
   await page.setViewportSize({ width: t.size, height: t.size });
-  await page.setContent(`<html><body style="margin:0;background:#1e3a8a;display:grid;place-items:center;width:${t.size}px;height:${t.size}px">
+  await page.setContent(`<html><body style="margin:0;background:#c8102e;display:grid;place-items:center;width:${t.size}px;height:${t.size}px">
     <div style="width:${inner}px;height:${inner}px">${svg.replace('<svg ', `<svg width="${inner}" height="${inner}" `)}</div></body></html>`);
   await page.screenshot({ path: path.join(dir, t.file), omitBackground: false });
   console.log('✓', t.file);

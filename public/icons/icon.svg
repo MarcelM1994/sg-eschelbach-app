@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1e3a8a"/>
+  <rect width="512" height="512" rx="112" fill="#c8102e"/>
   <path d="M256 70 L412 122 V250 C412 352 344 418 256 448 C168 418 100 352 100 250 V122 Z" fill="#ffffff"/>
-  <path d="M256 100 L386 143 V250 C386 337 330 393 256 420 C182 393 126 337 126 250 V143 Z" fill="#1d4ed8"/>
+  <path d="M256 100 L386 143 V250 C386 337 330 393 256 420 C182 393 126 337 126 250 V143 Z" fill="#c8102e"/>
   <text x="256" y="262" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="104" fill="#ffffff">SGE</text>
-  <text x="256" y="338" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="52" fill="#d9e6ff">2000</text>
+  <text x="256" y="338" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="52" fill="#ffffff">2000</text>
 </svg>

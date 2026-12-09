@@ -74,3 +74,49 @@ export const STATUS_LABELS: Record<MatchStatus, string> = {
   FINISHED: 'Beendet',
   CANCELED: 'Abgesagt',
 };
+
+// ---------------------------------------------------------------------------
+// Strafen & Mannschaftskasse
+// ---------------------------------------------------------------------------
+export type FineStatus = 'OPEN' | 'REPORTED' | 'PAID' | 'WAIVED';
+export type PaidMethod = 'CASH' | 'PAYPAL';
+
+export interface FineCatalogItem {
+  id: string;
+  name: string;
+  amount_cents: number;
+  sort: number;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Fine {
+  id: string;
+  player_id: string;
+  catalog_id: string | null;
+  title: string;
+  amount_cents: number;
+  note: string | null;
+  fine_date: string;
+  status: FineStatus;
+  paid_method: PaidMethod | null;
+  reported_at: string | null;
+  paid_at: string | null;
+  created_at: string;
+}
+
+export interface CashTransaction {
+  id: string;
+  kind: 'IN' | 'OUT';
+  title: string;
+  amount_cents: number;
+  tx_date: string;
+  created_at: string;
+}
+
+export const FINE_STATUS_LABELS: Record<FineStatus, string> = {
+  OPEN: 'Offen',
+  REPORTED: 'Bezahlt gemeldet',
+  PAID: 'Bezahlt',
+  WAIVED: 'Erlassen',
+};

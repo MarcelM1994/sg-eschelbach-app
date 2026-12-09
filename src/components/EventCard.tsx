@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
 import {
-  Check, ChevronDown, Clock, Copy, HelpCircle, MapPin, Shield, Trophy, Users, X, Dumbbell, CalendarClock, Navigation,
+  Check, ChevronDown, Clock, Copy, HelpCircle, MapPin, Shield, Trophy, Users, X, Dumbbell, CalendarClock, Navigation, Lock, Pencil,
 } from 'lucide-react';
 import { config } from '../config';
 import { buildRoster, eventHeadline, mapsUrl, matchOutcome, squadLabel } from '../lib/eventUtils';
-import { formatDayMonth, formatTime, formatWeekday, isPast, relativeDayLabel } from '../lib/time';
+import { formatDayMonth, formatDeadline, formatTime, formatWeekday, isPast, relativeDayLabel, responseDeadline } from '../lib/time';
 import { buildWhatsAppText, copyToClipboard } from '../lib/whatsapp';
 import type { Attendance, AttendanceStatus, ClubEvent, Player } from '../lib/types';
 import { STATUS_LABELS } from '../lib/types';
 import { AbsenceDialog } from './AbsenceDialog';
+import { AdminAttendanceDialog } from './AdminAttendanceDialog';
 import { RosterView } from './RosterView';
 import { useToast } from './Toast';
 
@@ -19,15 +20,18 @@ interface Props {
   currentPlayer: Player | null;
   isAdmin: boolean;
   onRespond: (eventId: string, status: AttendanceStatus | null, reason: string | null) => Promise<void>;
+  /** Trainer: Rückmeldung für beliebige Spieler setzen (auch nach Abstimmungsschluss) */
+  onAdminSet?: (eventId: string, playerId: string, status: AttendanceStatus | null, reason: string | null) => Promise<void>;
   onNeedPlayer: () => void;
   defaultExpanded?: boolean;
 }
 
-export function EventCard({ event, players, attendances, currentPlayer, isAdmin, onRespond, onNeedPlayer, defaultExpanded }: Props) {
+export function EventCard({ event, players, attendances, currentPlayer, isAdmin, onRespond, onAdminSet, onNeedPlayer, defaultExpanded }: Props) {
   const toast = useToast();
   const [expanded, setExpanded] = useState(!!defaultExpanded);
   const [dialog, setDialog] = useState<'NO' | 'MAYBE' | null>(null);
   const [showAnyway, setShowAnyway] = useState(false);
+  const [editPlayer, setEditPlayer] = useState<Player | null>(null);
 
   const roster = useMemo(() => buildRoster(event, players, attendances), [event, players, attendances]);
   const myAtt = currentPlayer
@@ -39,6 +43,9 @@ export function EventCard({ event, players, attendances, currentPlayer, isAdmin,
   const finished = event.match_status === 'FINISHED' && event.home_score != null && event.away_score != null;
   const outcome = matchOutcome(event);
   const rel = relativeDayLabel(event.starts_at);
+  const deadline = responseDeadline(event);
+  const closed = deadline.getTime() <= Date.now();
+  const locked = closed && !isAdmin;
   const isRelevantForMe =
     !currentPlayer || event.squad === 'BOTH' || currentPlayer.squads.includes(event.squad) || !!myAtt;
 
@@ -52,6 +59,7 @@ export function EventCard({ event, players, attendances, currentPlayer, isAdmin,
 
   function click(status: AttendanceStatus) {
     if (!currentPlayer) return onNeedPlayer();
+    if (locked) return toast('Abstimmung beendet – bitte beim Trainer melden', 'error');
     if (myAtt?.status === status && status === 'YES') return respond(null); // erneut tippen = zurücknehmen
     if (status === 'YES') return respond('YES');
     setDialog(status);
@@ -173,7 +181,16 @@ export function EventCard({ event, players, attendances, currentPlayer, isAdmin,
 
         {expanded && (
           <div className="mt-3 rounded-xl border border-slate-100 p-3">
-            <RosterView roster={roster} highlightId={currentPlayer?.id} />
+            {isAdmin && onAdminSet && (
+              <p className="mb-2 flex items-center gap-1 text-xs text-slate-500">
+                <Pencil size={12} /> Trainer: Namen antippen, um die Rückmeldung zu ändern.
+              </p>
+            )}
+            <RosterView
+              roster={roster}
+              highlightId={currentPlayer?.id}
+              onPlayerClick={isAdmin && onAdminSet && !canceled ? setEditPlayer : undefined}
+            />
           </div>
         )}
 
@@ -186,11 +203,20 @@ export function EventCard({ event, players, attendances, currentPlayer, isAdmin,
 
         {!canceled && !past && (isRelevantForMe || showAnyway) && (
           <div className="mt-3">
-            <div className="grid grid-cols-3 gap-2">
+            <div className={`grid grid-cols-3 gap-2 ${locked ? 'pointer-events-none opacity-50' : ''}`}>
               <RespondButton active={myAtt?.status === 'YES'} onClick={() => click('YES')} color="emerald" icon={<Check size={18} />} label="Zusage" />
               <RespondButton active={myAtt?.status === 'MAYBE'} onClick={() => click('MAYBE')} color="amber" icon={<HelpCircle size={18} />} label="Unsicher" />
               <RespondButton active={myAtt?.status === 'NO'} onClick={() => click('NO')} color="red" icon={<X size={18} />} label="Absage" />
             </div>
+            {closed ? (
+              <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-slate-600">
+                <Lock size={12} /> Abstimmung beendet{isAdmin ? ' – als Trainer kannst du trotzdem ändern' : ' – Änderungen nur noch über den Trainer'}
+              </p>
+            ) : (
+              <p className="mt-1.5 flex items-center gap-1 text-xs text-slate-500">
+                <Clock size={12} /> Abstimmung bis {formatDeadline(deadline)}
+              </p>
+            )}
             {myAtt?.reason && (
               <p className="mt-1.5 text-xs text-slate-500">Dein Grund: {myAtt.reason}</p>
             )}
@@ -206,6 +232,24 @@ export function EventCard({ event, players, attendances, currentPlayer, isAdmin,
           </button>
         )}
       </div>
+
+      {editPlayer && onAdminSet && (
+        <AdminAttendanceDialog
+          player={editPlayer}
+          current={attendances.find((a) => a.event_id === event.id && a.player_id === editPlayer.id)}
+          title={`${eventHeadline(event)} · ${formatWeekday(event.starts_at)} ${formatDayMonth(event.starts_at)}`}
+          onClose={() => setEditPlayer(null)}
+          onSave={async (status, reason) => {
+            setEditPlayer(null);
+            try {
+              await onAdminSet(event.id, editPlayer.id, status, reason);
+              toast(`Rückmeldung von ${editPlayer.name} geändert`);
+            } catch (err) {
+              toast(`Speichern fehlgeschlagen: ${err instanceof Error ? err.message : err}`, 'error');
+            }
+          }}
+        />
+      )}
 
       {dialog && currentPlayer && (
         <AbsenceDialog

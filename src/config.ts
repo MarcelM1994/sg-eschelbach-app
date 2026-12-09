@@ -11,12 +11,12 @@ export const config = {
   meetMinutesBeforeMatch: 75,
   /** Treffpunkt vor Trainingsbeginn (Minuten) */
   meetMinutesBeforeTraining: 15,
-  /** Vereinsfarben für Grafiken (Social-Media-Studio). Bei Bedarf anpassen. */
+  /** Vereinsfarben Rot-Weiß (Grafiken im Social-Media-Studio) */
   colors: {
-    primary: '#1e3a8a',
-    primaryDark: '#0f1d4a',
-    accent: '#3b82f6',
-    highlight: '#facc15',
+    primary: '#c8102e',
+    primaryDark: '#5c0714',
+    accent: '#8f0b20',
+    highlight: '#ffffff',
     text: '#ffffff',
   },
   defaultHashtags: '#SGEschelbach #SG2000Eschelbach #Eschelbach #Sinsheim #Kreisliga #Amateurfussball #Fussball',

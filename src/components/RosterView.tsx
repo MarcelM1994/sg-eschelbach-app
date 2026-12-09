@@ -17,14 +17,22 @@ function Section({ title, color, count, children }: { title: string; color: stri
   );
 }
 
-export function RosterView({ roster, highlightId }: { roster: Roster; highlightId?: string | null }) {
+export function RosterView({
+  roster, highlightId, onPlayerClick,
+}: { roster: Roster; highlightId?: string | null; onPlayerClick?: (p: Player) => void }) {
   const nameCls = (id: string) => (id === highlightId ? 'font-semibold text-club-700' : 'text-slate-800');
+  const Name = ({ p, children }: { p: Player; children: React.ReactNode }) =>
+    onPlayerClick ? (
+      <button type="button" onClick={() => onPlayerClick(p)} className="text-left underline decoration-slate-300 decoration-dotted underline-offset-2 hover:decoration-club-500">
+        {children}
+      </button>
+    ) : <>{children}</>;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Section title="Zusagen" color="text-emerald-700" count={roster.yes.length}>
         <ul className="space-y-0.5 text-sm">
           {roster.yes.map(({ player }) => (
-            <li key={player.id} className={nameCls(player.id)}>{player.name}{roleTag(player)}</li>
+            <li key={player.id} className={nameCls(player.id)}><Name p={player}>{player.name}{roleTag(player)}</Name></li>
           ))}
         </ul>
       </Section>
@@ -32,7 +40,7 @@ export function RosterView({ roster, highlightId }: { roster: Roster; highlightI
         <ul className="space-y-0.5 text-sm">
           {roster.maybe.map(({ player, att }) => (
             <li key={player.id} className={nameCls(player.id)}>
-              {player.name}{roleTag(player)}
+              <Name p={player}>{player.name}{roleTag(player)}</Name>
               {att.reason && <span className="text-slate-500"> – {att.reason}</span>}
             </li>
           ))}
@@ -42,7 +50,7 @@ export function RosterView({ roster, highlightId }: { roster: Roster; highlightI
         <ul className="space-y-0.5 text-sm">
           {roster.no.map(({ player, att }) => (
             <li key={player.id} className={nameCls(player.id)}>
-              {player.name}{roleTag(player)}
+              <Name p={player}>{player.name}{roleTag(player)}</Name>
               {att.reason && <span className="text-slate-500"> – {att.reason}</span>}
             </li>
           ))}
@@ -52,7 +60,7 @@ export function RosterView({ roster, highlightId }: { roster: Roster; highlightI
         <p className="text-sm text-slate-600">
           {roster.open.map((p, i) => (
             <span key={p.id} className={p.id === highlightId ? 'font-semibold text-club-700' : ''}>
-              {p.name}{p.role === 'GK' ? ' (TW)' : ''}{i < roster.open.length - 1 ? ', ' : ''}
+              <Name p={p}>{p.name}{p.role === 'GK' ? ' (TW)' : ''}</Name>{i < roster.open.length - 1 ? ', ' : ''}
             </span>
           ))}
         </p>

@@ -5,13 +5,14 @@ export default {
     extend: {
       colors: {
         // Vereinsfarben – bei Bedarf hier und in src/config.ts anpassen
+        // Rot-Weiß der SG 2000 Eschelbach
         club: {
-          50: '#eef4ff',
-          100: '#d9e6ff',
-          500: '#1d4ed8',
-          600: '#1e40af',
-          700: '#1e3a8a',
-          900: '#0f1d4a',
+          50: '#fdf2f3',
+          100: '#fbe0e4',
+          500: '#e0233f',
+          600: '#c8102e',
+          700: '#a00d25',
+          900: '#5c0714',
         },
       },
       fontFamily: {

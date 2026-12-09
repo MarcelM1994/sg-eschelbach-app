@@ -5,13 +5,20 @@
 import { isDemoMode } from '../config';
 import { createDemoData } from '../data/demoSeed';
 import { SOCIAL_BUCKET, supabase } from './supabase';
-import type { Attendance, AttendanceStatus, ClubEvent, EventInput, Player, SocialPost } from './types';
+import type {
+  Attendance, AttendanceStatus, CashTransaction, ClubEvent, EventInput, Fine, FineCatalogItem, Player, SocialPost,
+} from './types';
 
 // ---------------------------------------------------------------------------
 // Demo-Store
 // ---------------------------------------------------------------------------
 const DEMO_KEY = 'sge-demo-db-v1';
-type DemoDb = ReturnType<typeof createDemoData>;
+type DemoDb = ReturnType<typeof createDemoData> & {
+  fineCatalog?: FineCatalogItem[];
+  fines?: Fine[];
+  cashTx?: CashTransaction[];
+  settings?: Record<string, string>;
+};
 
 function loadDemo(): DemoDb {
   const raw = localStorage.getItem(DEMO_KEY);
@@ -233,6 +240,7 @@ export async function deleteAttendance(eventId: string, playerId: string): Promi
 // Live-Updates
 // ---------------------------------------------------------------------------
 /** Ruft onChange auf, sobald sich Rückmeldungen oder Termine ändern. Gibt Unsubscribe zurück. */
+let channelCounter = 0;
 export function subscribeToChanges(onChange: () => void): () => void {
   if (isDemoMode) {
     const storageHandler = (e: StorageEvent) => e.key === DEMO_KEY && onChange();
@@ -244,9 +252,10 @@ export function subscribeToChanges(onChange: () => void): () => void {
     };
   }
   const channel = sb()
-    .channel('live-changes')
+    .channel(`live-changes-${++channelCounter}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'attendances' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'fines' }, onChange)
     .subscribe();
   return () => {
     void sb().removeChannel(channel);
@@ -283,4 +292,125 @@ export async function createSocialPost(post: Omit<SocialPost, 'id' | 'created_at
 export async function fetchSocialPosts(): Promise<SocialPost[]> {
   if (isDemoMode) return loadDemo().socialPosts ?? [];
   return check(await sb().from('social_posts').select('*').order('created_at', { ascending: false }).limit(50));
+}
+
+// ---------------------------------------------------------------------------
+// Strafen & Mannschaftskasse
+// ---------------------------------------------------------------------------
+const DEFAULT_CATALOG: [string, number][] = [
+  ['Zeitung oder Fupa 11 (Kasten) (freiwillig)', 3000],
+  ['Kleine Dummheit', 333],
+  ['Große Dummheit', 889],
+  ['Gelb wegen Meckern', 300],
+  ['Zu spät zur Sitzung', 200],
+  ['Elfer verschießen (Kasten) (freiwillig)', 3000],
+  ['Gelb/Rote Karte', 500],
+  ['Kein Präsentationsoutfit zum Spiel', 200],
+  ['In der App falsch oder nicht abgestimmt', 200],
+  ['Training gefehlt ohne abmelden', 300],
+  ['Zu spät zum Spiel (ohne absagen)', 400],
+  ['Rote Karte (Kasten Bier)', 3000],
+  ['Zu spät zum Training (ohne absagen)', 200],
+];
+
+function demoKasse(db: DemoDb) {
+  if (!db.fineCatalog) {
+    db.fineCatalog = DEFAULT_CATALOG.map(([name, amount_cents], i) => ({
+      id: crypto.randomUUID(), name, amount_cents, sort: i + 1, is_active: true, created_at: new Date().toISOString(),
+    }));
+  }
+  db.fines ??= [];
+  db.cashTx ??= [];
+  db.settings ??= {};
+  return db as Required<Pick<DemoDb, 'fineCatalog' | 'fines' | 'cashTx' | 'settings'>> & DemoDb;
+}
+
+export interface KasseData {
+  catalog: FineCatalogItem[];
+  fines: Fine[];
+  transactions: CashTransaction[];
+  settings: Record<string, string>;
+}
+
+export async function fetchKasse(): Promise<KasseData> {
+  if (isDemoMode) {
+    const db = demoKasse(loadDemo());
+    return {
+      catalog: [...db.fineCatalog].sort((a, b) => a.sort - b.sort),
+      fines: [...db.fines].sort((a, b) => b.created_at.localeCompare(a.created_at)),
+      transactions: [...db.cashTx].sort((a, b) => b.tx_date.localeCompare(a.tx_date)),
+      settings: { ...db.settings },
+    };
+  }
+  const [catalog, fines, transactions, settings] = await Promise.all([
+    sb().from('fine_catalog').select('*').order('sort').order('name'),
+    sb().from('fines').select('*').order('created_at', { ascending: false }),
+    sb().from('cash_transactions').select('*').order('tx_date', { ascending: false }),
+    sb().from('app_settings').select('*'),
+  ]);
+  return {
+    catalog: check(catalog),
+    fines: check(fines),
+    transactions: check(transactions),
+    settings: Object.fromEntries((check(settings) as { key: string; value: string | null }[]).map((r) => [r.key, r.value ?? ''])),
+  };
+}
+
+type Row = { id?: string } & Record<string, unknown>;
+
+async function upsertRow<T extends { id: string }>(table: string, demoKey: 'fineCatalog' | 'fines' | 'cashTx', row: Row): Promise<T> {
+  if (isDemoMode) {
+    const db = demoKasse(loadDemo());
+    const list = db[demoKey] as unknown as T[];
+    const existing = row.id ? list.find((x) => x.id === row.id) : undefined;
+    const saved = (existing
+      ? { ...existing, ...row }
+      : { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...row }) as unknown as T;
+    (db[demoKey] as unknown as T[]) = existing ? list.map((x) => (x.id === saved.id ? saved : x)) : [...list, saved];
+    saveDemo(db);
+    return saved;
+  }
+  if (row.id) return check(await sb().from(table).update(row).eq('id', row.id).select().single());
+  return check(await sb().from(table).insert(row).select().single());
+}
+
+async function deleteRow(table: string, demoKey: 'fineCatalog' | 'fines' | 'cashTx', id: string) {
+  if (isDemoMode) {
+    const db = demoKasse(loadDemo());
+    (db[demoKey] as { id: string }[]) = (db[demoKey] as { id: string }[]).filter((x) => x.id !== id);
+    return saveDemo(db);
+  }
+  check(await sb().from(table).delete().eq('id', id));
+}
+
+export const saveCatalogItem = (row: Partial<FineCatalogItem>) => upsertRow<FineCatalogItem>('fine_catalog', 'fineCatalog', row);
+export const deleteCatalogItem = (id: string) => deleteRow('fine_catalog', 'fineCatalog', id);
+
+export async function createFines(rows: Omit<Fine, 'id' | 'created_at' | 'reported_at' | 'paid_at' | 'paid_method' | 'status'>[]): Promise<void> {
+  if (isDemoMode) {
+    for (const r of rows) await upsertRow<Fine>('fines', 'fines', { ...r, status: 'OPEN', paid_method: null, reported_at: null, paid_at: null });
+    return;
+  }
+  check(await sb().from('fines').insert(rows));
+}
+export const updateFine = (row: Partial<Fine> & { id: string }) => upsertRow<Fine>('fines', 'fines', row);
+export const deleteFine = (id: string) => deleteRow('fines', 'fines', id);
+
+export const saveTransaction = (row: Partial<CashTransaction>) => upsertRow<CashTransaction>('cash_transactions', 'cashTx', row);
+export const deleteTransaction = (id: string) => deleteRow('cash_transactions', 'cashTx', id);
+
+export async function saveSetting(key: string, value: string): Promise<void> {
+  if (isDemoMode) {
+    const db = demoKasse(loadDemo());
+    db.settings[key] = value;
+    return saveDemo(db);
+  }
+  check(await sb().from('app_settings').upsert({ key, value }));
+}
+
+/** Alle Trainings ab einem Zeitpunkt inkl. Rückmeldungen (für die Statistik). */
+export async function fetchStatsData(fromIso: string) {
+  const events = (await fetchEvents(fromIso)).filter((e) => e.event_type === 'TRAINING');
+  const attendances = await fetchAttendances(events.map((e) => e.id));
+  return { events, attendances };
 }

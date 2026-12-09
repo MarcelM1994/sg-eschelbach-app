@@ -195,3 +195,20 @@ Die App kommt bewusst ohne Benutzerkonten aus: Spieler wählen nur ihren Namen, 
 | `npm run preview` | Build lokal ansehen (inkl. Service Worker) |
 | `npm run typecheck` | Frontend + `/api` typprüfen |
 | `npm run icons` | PNG-Icons aus `public/icons/icon.svg` erzeugen |
+
+
+## Update 2: Strafen, Mannschaftskasse, Abstimmungsfristen, Statistik
+
+1. **Datenbank erweitern:** In Supabase → SQL Editor → New query den Inhalt von
+   `supabase/migrations/002_kasse.sql` einfügen und **Run** klicken (legt Strafenkatalog,
+   Strafen, Kassenbuchungen und Einstellungen an und füllt den Strafenkatalog).
+2. **Kassier einrichten:** App → *Strafen* → *Kassier-Bereich* → Trainer-PIN → *Setup*:
+   PayPal.me-Name der Mannschaftskasse und einen eigenen **Kassier-PIN** eintragen.
+3. **Abstimmungsfristen:** Training bis 15:00 Uhr am Trainingstag, Spiele bis 24 h vor Anpfiff.
+   Danach können nur Trainer (entsperrter Trainer-Bereich) Rückmeldungen ändern:
+   im Termin die Kaderliste aufklappen und einen Namen antippen.
+4. **Statistik:** Reiter *Statistik* zeigt die Trainingsbeteiligung (Saison ab 1. Juli, 90 / 30 Tage).
+
+Hinweis: Fristen und PINs werden in der App geprüft. Wer technisch versiert ist, könnte die
+Datenbank direkt ansprechen – für eine Vereins-App ist das in Ordnung, für echte Zugangskontrolle
+müsste auf Supabase-Login umgestellt werden.

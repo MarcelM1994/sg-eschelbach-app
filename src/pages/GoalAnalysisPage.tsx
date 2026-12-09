@@ -140,8 +140,8 @@ function NextMatchSection({ data, squad, next, own, opp }: { data: GoalAnalysis;
       <div className="text-xs font-semibold uppercase tracking-wide text-club-600">Nächstes Spiel{next.competition && !isLeague ? ` · ${next.competition}` : ''}</div>
       <h2 className="flex items-center gap-2 text-base font-bold">
         {opp && opp !== own && <span className="flex -space-x-1.5">
-          <ClubLogo id={(isHome ? own : opp).logoId} name={(isHome ? own : opp).team} size={26} />
-          <ClubLogo id={(isHome ? opp : own).logoId} name={(isHome ? opp : own).team} size={26} />
+          <ClubLogo id={(isHome ? own : opp).logoId} name={(isHome ? own : opp).team} own={(isHome ? own : opp).own} size={26} />
+          <ClubLogo id={(isHome ? opp : own).logoId} name={(isHome ? opp : own).team} own={(isHome ? opp : own).own} size={26} />
         </span>}
         <span>{title}</span>
       </h2>
@@ -290,7 +290,7 @@ function AllTeams({ data, squad }: { data: GoalAnalysis; squad: Squad }) {
           const v = viewOf(t, 'all');
           return (
             <div key={t.team} className={`card !p-3 ${t.own ? 'ring-2 ring-club-500' : ''}`}>
-              <h3 className="mb-1 flex items-center gap-1.5 text-sm font-semibold"><ClubLogo id={t.logoId} name={t.team} size={20} />{t.rank}. {nameOf(t, squad)} <span className="font-normal text-slate-500">· {sum(v.for)}:{sum(v.against)} in {v.games} Sp.</span></h3>
+              <h3 className="mb-1 flex items-center gap-1.5 text-sm font-semibold"><ClubLogo id={t.logoId} name={t.team} own={t.own} size={20} />{t.rank}. {nameOf(t, squad)} <span className="font-normal text-slate-500">· {sum(v.for)}:{sum(v.against)} in {v.games} Sp.</span></h3>
               <GoalBars series={[{ label: t.team, for: v.for, against: v.against }]} small interactive={false} height={150} {...scale} />
             </div>
           );
@@ -331,7 +331,7 @@ function Totals({ data, squad }: { data: GoalAnalysis; squad: Squad }) {
               return (
                 <tr key={t.team} className={`border-t border-slate-100 ${t.own ? 'bg-club-50 font-semibold' : ''}`}>
                   <td className="py-1.5 pl-3 pr-2">{t.rank}</td>
-                  <td className="min-w-[8rem] py-1.5"><span className="flex items-center gap-1.5"><ClubLogo id={t.logoId} name={t.team} size={18} />{nameOf(t, squad)}</span></td>
+                  <td className="min-w-[8rem] py-1.5"><span className="flex items-center gap-1.5"><ClubLogo id={t.logoId} name={t.team} own={t.own} size={18} />{nameOf(t, squad)}</span></td>
                   <td className="px-1.5 text-right">{t.games}</td>
                   <td className="whitespace-nowrap px-1.5 text-right">{f}:{a}</td>
                   <td className="whitespace-nowrap px-1.5 text-right">{sum(t.home.for)}:{sum(t.home.against)}</td>

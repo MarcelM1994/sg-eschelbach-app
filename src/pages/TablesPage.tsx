@@ -85,7 +85,7 @@ export function LeagueTableView({ table, around }: { table: LeagueTable; around?
               </td>
               <td className="py-2 pr-1 leading-tight">
                 <span className="flex items-center gap-2">
-                  <ClubLogo id={r.logoId} name={r.team} size={22} className={r.own ? 'rounded-full bg-white p-0.5' : ''} />
+                  <ClubLogo id={r.logoId} name={r.team} own={r.own} size={22} className={r.own ? 'rounded-full bg-white p-0.5' : ''} />
                   <span>{r.own ? ownLabel : r.team}</span>
                 </span>
               </td>

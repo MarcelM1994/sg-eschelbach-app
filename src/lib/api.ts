@@ -414,3 +414,37 @@ export async function fetchStatsData(fromIso: string) {
   const attendances = await fetchAttendances(events.map((e) => e.id));
   return { events, attendances };
 }
+
+// ---------------------------------------------------------------------------
+// Spielerprofile
+// ---------------------------------------------------------------------------
+const PHOTO_BUCKET = 'player-photos';
+
+export async function updatePlayer(id: string, patch: Partial<Player>): Promise<Player> {
+  if (isDemoMode) {
+    const db = loadDemo();
+    db.players = db.players.map((p) => (p.id === id ? { ...p, ...patch } : p));
+    saveDemo(db);
+    return db.players.find((p) => p.id === id)!;
+  }
+  return check(await sb().from('players').update(patch).eq('id', id).select().single());
+}
+
+/** Lädt ein (bereits verkleinertes) Profilfoto hoch und gibt die öffentliche URL zurück. */
+export async function uploadPlayerPhoto(playerId: string, blob: Blob): Promise<string> {
+  if (isDemoMode) {
+    return await new Promise<string>((resolve) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.readAsDataURL(blob);
+    });
+  }
+  const path = `${playerId}.jpg`;
+  check(await sb().storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: true }));
+  return `${sb().storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
+}
+
+export async function deletePlayerPhoto(playerId: string): Promise<void> {
+  if (isDemoMode) return;
+  check(await sb().storage.from(PHOTO_BUCKET).remove([`${playerId}.jpg`]));
+}

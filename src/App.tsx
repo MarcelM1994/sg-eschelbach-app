@@ -10,20 +10,26 @@ import { AdminPage } from './pages/AdminPage';
 import { EventsPage } from './pages/EventsPage';
 import { FinesPage } from './pages/FinesPage';
 import { StatsPage } from './pages/StatsPage';
+import { HomePage } from './pages/HomePage';
+import { TablesPage } from './pages/TablesPage';
+import { MorePage } from './pages/MorePage';
+import { ProfilePage } from './pages/ProfilePage';
+import { TeamPage } from './pages/TeamPage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { useTables } from './hooks/useTables';
 
-const parseRoute = (): Route => {
-  const h = window.location.hash;
-  if (h.startsWith('#/admin')) return 'admin';
-  if (h.startsWith('#/strafen')) return 'fines';
-  if (h.startsWith('#/statistik')) return 'stats';
-  return 'events';
-};
+const ROUTES: [string, Route][] = [
+  ['#/admin', 'admin'], ['#/strafen', 'fines'], ['#/statistik', 'stats'], ['#/termine', 'events'],
+  ['#/tabelle', 'tables'], ['#/mehr', 'more'], ['#/profil', 'profile'], ['#/team', 'team'], ['#/datenschutz', 'privacy'],
+];
+const parseRoute = (): Route => ROUTES.find(([h]) => window.location.hash.startsWith(h))?.[1] ?? 'home';
 
 const SEEN_KEY = 'sge-fines-seen';
 
 export default function App() {
   const data = useClubData();
   const kasse = useKasse();
+  const { tables, error: tablesError } = useTables();
   const [route, setRoute] = useState<Route>(parseRoute);
   const [playerId, setPlayerId] = useState<string | null>(getSelectedPlayerId);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -66,6 +72,9 @@ export default function App() {
     void (myOpenFines.length ? nav.setAppBadge(myOpenFines.length) : nav.clearAppBadge?.())?.catch(() => {});
   }, [myOpenFines.length]);
 
+  const openPicker = () => setPickerOpen(true);
+  const fineBanner = <FineBanner openFines={myOpenFines} newFines={newFines} />;
+
   const selectPlayer = (id: string | null) => {
     setSelectedPlayerId(id);
     setPlayerId(id);
@@ -77,17 +86,23 @@ export default function App() {
       {route === 'admin' ? (
         <AdminPage data={data} unlocked={admin} onUnlock={setAdmin} />
       ) : route === 'fines' ? (
-        <FinesPage kasse={kasse} players={data.players} currentPlayer={currentPlayer} isAdmin={admin} onNeedPlayer={() => setPickerOpen(true)} />
+        <FinesPage kasse={kasse} players={data.players} currentPlayer={currentPlayer} isAdmin={admin} onNeedPlayer={openPicker} />
       ) : route === 'stats' ? (
         <StatsPage players={data.players} currentPlayer={currentPlayer} version={data.attendances} />
+      ) : route === 'tables' ? (
+        <TablesPage tables={tables} error={tablesError} />
+      ) : route === 'more' ? (
+        <MorePage currentPlayer={currentPlayer} />
+      ) : route === 'profile' ? (
+        <ProfilePage data={data} currentPlayer={currentPlayer} onNeedPlayer={openPicker} />
+      ) : route === 'team' ? (
+        <TeamPage players={data.players} currentPlayer={currentPlayer} />
+      ) : route === 'privacy' ? (
+        <PrivacyPage />
+      ) : route === 'events' ? (
+        <EventsPage data={data} currentPlayer={currentPlayer} isAdmin={admin} onNeedPlayer={openPicker} banner={fineBanner} />
       ) : (
-        <EventsPage
-          data={data}
-          currentPlayer={currentPlayer}
-          isAdmin={admin}
-          onNeedPlayer={() => setPickerOpen(true)}
-          banner={<FineBanner openFines={myOpenFines} newFines={newFines} />}
-        />
+        <HomePage data={data} tables={tables} currentPlayer={currentPlayer} isAdmin={admin} onNeedPlayer={openPicker} banner={fineBanner} />
       )}
       <BottomNav route={route} finesBadge={newFines.length || myOpenFines.length} />
       {pickerOpen && (

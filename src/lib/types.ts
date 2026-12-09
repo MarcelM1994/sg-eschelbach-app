@@ -16,6 +16,12 @@ export interface Player {
   squads: Squad[];
   is_active: boolean;
   created_at: string;
+  /** Profil (optional, nur mit Einwilligung) */
+  birthday?: string | null;
+  show_birth_year?: boolean;
+  photo_url?: string | null;
+  shirt_number?: number | null;
+  profile_consent_at?: string | null;
 }
 
 export interface ClubEvent {

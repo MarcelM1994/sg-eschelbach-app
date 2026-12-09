@@ -212,3 +212,9 @@ Die App kommt bewusst ohne Benutzerkonten aus: Spieler wählen nur ihren Namen, 
 Hinweis: Fristen und PINs werden in der App geprüft. Wer technisch versiert ist, könnte die
 Datenbank direkt ansprechen – für eine Vereins-App ist das in Ordnung, für echte Zugangskontrolle
 müsste auf Supabase-Login umgestellt werden.
+
+## Update 3: Startseite, Tabellen, Spielerprofile
+
+1. In Supabase → SQL Editor `supabase/migrations/003_profile.sql` ausführen (Geburtstag, Foto, Rückennummer + Foto-Speicher).
+2. Tabellen kommen über `/api/tables` direkt von fussball.de (1 Stunde zwischengespeichert) – kein FuPa-Widget nötig.
+3. Spieler pflegen ihr Profil unter *Mehr → Mein Profil* (nur mit Einwilligung, jederzeit löschbar).

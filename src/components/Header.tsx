@@ -2,6 +2,7 @@ import { UserRound } from 'lucide-react';
 import { config, isDemoMode } from '../config';
 import type { Player } from '../lib/types';
 import type { Route } from './BottomNav';
+import { Avatar } from './Avatar';
 
 interface Props {
   route: Route;
@@ -28,7 +29,7 @@ export function Header({ route, currentPlayer, onPickPlayer }: Props) {
               onClick={onPickPlayer}
               className="flex max-w-[9.5rem] items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-sm font-medium hover:bg-white/25"
             >
-              <UserRound size={16} className="shrink-0" />
+              {currentPlayer?.photo_url ? <Avatar player={currentPlayer} size={20} /> : <UserRound size={16} className="shrink-0" />}
               <span className="truncate">{currentPlayer ? currentPlayer.name.split(' ')[0] : 'Wer bist du?'}</span>
             </button>
           )}

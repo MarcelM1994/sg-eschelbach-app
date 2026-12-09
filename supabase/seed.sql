@@ -87,7 +87,7 @@ with base as (
 insert into public.events (title, event_type, squad, competition, starts_at, meet_at, location,
                            opponent, is_home, home_score, away_score, match_status, external_source_id)
 select
-  case when g.is_home then 'SG Eschelbach – ' || g.opponent else g.opponent || ' – SG Eschelbach' end,
+  case when g.is_home then 'SG 2000 – ' || g.opponent else g.opponent || ' – SG 2000' end,
   'MATCH', g.squad, g.competition,
   pg_temp.berlin(b.sunday + g.week_offset * 7, g.kickoff),
   pg_temp.berlin(b.sunday + g.week_offset * 7, g.kickoff) - interval '60 minutes',

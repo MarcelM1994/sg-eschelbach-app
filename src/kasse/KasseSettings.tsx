@@ -26,7 +26,7 @@ export function KasseSettings({ kasse }: { kasse: KasseState }) {
       <div className="card space-y-2">
         <div className="font-semibold">PayPal.me der Mannschaftskasse</div>
         <p className="text-sm text-slate-600">
-          Name aus dem PayPal.me-Link, z. B. <code>SGEschelbachKasse</code> für paypal.me/SGEschelbachKasse.
+          Name aus dem PayPal.me-Link, z. B. <code>SG2000Kasse</code> für paypal.me/SG2000Kasse.
           Spieler bekommen dann einen Bezahl-Button mit vorausgefülltem Betrag.
         </p>
         <input className="input" placeholder="paypal.me/…" value={paypal} onChange={(e) => setPaypal(e.target.value)} />

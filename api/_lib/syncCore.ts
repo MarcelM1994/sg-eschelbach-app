@@ -56,7 +56,7 @@ function seasonWindow(now = new Date()) {
 function toRow(m: FbdeMatch, squad: string): EventRow {
   const isHome = m.homeTeam.includes(CLUB_KEYWORD);
   const opponent = isHome ? m.awayTeam : m.homeTeam;
-  const own = squad === '2. Mannschaft' ? 'SG Eschelbach II' : 'SG Eschelbach';
+  const own = squad === '2. Mannschaft' ? 'SG 2000 II' : 'SG 2000';
   return {
     title: isHome ? `${own} – ${opponent}` : `${opponent} – ${own}`,
     event_type: 'MATCH',

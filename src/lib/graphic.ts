@@ -269,7 +269,7 @@ export function renderGraphic(canvas: HTMLCanvasElement, opts: GraphicOptions) {
   ctx.fillStyle = c.text;
   ctx.globalAlpha = 0.9;
   ctx.font = `700 30px ${FONT}`;
-  ctx.fillText(isResult ? '#SGEschelbach' : event.is_home ? 'KOMMT VORBEI & UNTERSTÜTZT UNS!  #SGEschelbach' : 'AUSWÄRTSSPIEL  ·  #SGEschelbach', W / 2, H - 60);
+  ctx.fillText(isResult ? '#SG2000Eschelbach' : event.is_home ? 'KOMMT VORBEI & UNTERSTÜTZT UNS!  #SG2000Eschelbach' : 'AUSWÄRTSSPIEL  ·  #SG2000Eschelbach', W / 2, H - 60);
   ctx.globalAlpha = 1;
 }
 

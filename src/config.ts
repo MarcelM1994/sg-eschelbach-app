@@ -2,7 +2,7 @@ const env = import.meta.env;
 
 export const config = {
   clubName: 'SG 2000 Eschelbach',
-  clubShortName: 'SG Eschelbach',
+  clubShortName: 'SG 2000',
   /** Teil des Vereinsnamens, an dem beim fussball.de-Import Heimspiele erkannt werden */
   clubMatchKeyword: 'Eschelbach',
   homeGround: 'Sportplatz Eschelbach, Eichtersheimer Str. 5, 74889 Sinsheim-Eschelbach',
@@ -19,7 +19,7 @@ export const config = {
     highlight: '#ffffff',
     text: '#ffffff',
   },
-  defaultHashtags: '#SGEschelbach #SG2000Eschelbach #Eschelbach #Sinsheim #Kreisliga #Amateurfussball #Fussball',
+  defaultHashtags: '#SG2000 #SG2000Eschelbach #Eschelbach #Sinsheim #Kreisliga #Amateurfussball #Fussball',
   supabaseUrl: env.VITE_SUPABASE_URL as string | undefined,
   supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY as string | undefined,
   adminPin: (env.VITE_ADMIN_PIN as string | undefined) || '',

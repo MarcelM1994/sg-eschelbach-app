@@ -222,7 +222,7 @@ function Team({ name, rank, own, logoId }: { name: string; rank?: number; own: b
     <div className="min-w-0">
       {logoId && !logoFailed ? (
         <div className="mx-auto mb-1.5 flex h-14 w-14 items-center justify-center rounded-full bg-white p-1.5 shadow-sm">
-          <img src={`/api/club-logo?id=${logoId}&s=2`} alt="" className="h-full w-full object-contain" onError={() => setLogoFailed(true)} />
+          <img src={`/api/image?logo=${logoId}&s=2`} alt="" className="h-full w-full object-contain" onError={() => setLogoFailed(true)} />
         </div>
       ) : (
         <div className={`mx-auto mb-1.5 flex h-14 w-14 items-center justify-center rounded-full text-sm font-black ${own ? 'bg-white text-club-700' : 'bg-white/20 text-white'}`}>

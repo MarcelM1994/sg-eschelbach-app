@@ -3,7 +3,7 @@ import { useState } from 'react';
 const initials = (name: string) =>
   name.replace(/^(SV|TSV|FC|SG|SpG|VfB|VfL|FV|FVS|SC|TSG|SpVgg)\s+/i, '').replace(/[^A-Za-zÄÖÜäöü]/g, '').slice(0, 2).toUpperCase();
 
-/** Vereinswappen (über /api/club-logo); ohne Wappen oder offline: Initialen */
+/** Vereinswappen (über /api/image?logo=…); ohne Wappen oder offline: Initialen */
 export function ClubLogo({ id, name, size = 20, large = false, className = '' }: {
   id?: string | null; name: string; size?: number; large?: boolean; className?: string;
 }) {
@@ -21,7 +21,7 @@ export function ClubLogo({ id, name, size = 20, large = false, className = '' }:
   }
   return (
     <img
-      src={`/api/club-logo?id=${id}${large ? '&s=2' : ''}`}
+      src={`/api/image?logo=${id}${large ? '&s=2' : ''}`}
       alt=""
       width={size}
       height={size}

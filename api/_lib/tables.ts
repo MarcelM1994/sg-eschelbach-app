@@ -17,7 +17,7 @@ export interface TableRow {
   points: number;
   own: boolean;
   trend: 'up' | 'down' | 'same' | null;
-  /** Vereins-ID für das Wappen (/api/club-logo?id=…) */
+  /** Vereins-ID für das Wappen (/api/image?logo=…) */
   logoId: string | null;
 }
 

@@ -1,7 +1,7 @@
 /**
  * GET /api/instagram-feed – Profil + neueste Beiträge des Vereins-Instagram (Instagram Graph API).
  * Nutzt dieselben Zugangsdaten wie /api/publish-instagram (INSTAGRAM_ACCESS_TOKEN, INSTAGRAM_ACCOUNT_ID).
- * Bilder werden über /api/instagram-image ausgeliefert, damit Besucher keine Verbindung zu Meta aufbauen.
+ * Bilder werden über /api/image ausgeliefert, damit Besucher keine Verbindung zu Meta aufbauen.
  * CDN-Cache: 1 Stunde.
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
@@ -12,7 +12,7 @@ interface Media {
   id: string; caption?: string; media_type: string; media_url?: string; thumbnail_url?: string; permalink: string; timestamp: string;
 }
 
-const proxied = (u?: string) => (u ? `/api/instagram-image?u=${encodeURIComponent(u)}` : null);
+const proxied = (u?: string) => (u ? `/api/image?u=${encodeURIComponent(u)}` : null);
 
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   const token = process.env.INSTAGRAM_ACCESS_TOKEN;

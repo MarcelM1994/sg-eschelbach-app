@@ -2,15 +2,15 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { ToastProvider } from './components/Toast';
-import { TeamGate } from './components/TeamGate';
+import { AuthGate } from './components/AuthGate';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ToastProvider>
-      <TeamGate>
+      <AuthGate>
         <App />
-      </TeamGate>
+      </AuthGate>
     </ToastProvider>
   </StrictMode>,
 );

@@ -11,11 +11,12 @@ export function PrivacyPage() {
         </p>
         <h2 className="font-semibold text-slate-900">Welche Daten werden gespeichert?</h2>
         <ul className="list-disc space-y-1 pl-5">
-          <li><b>Kader:</b> Name, Position, Mannschaft – für die Spiel- und Trainingsorganisation.</li>
+          <li><b>Konto:</b> deine E-Mail-Adresse und ein verschlüsseltes Passwort – nur für die Anmeldung. Die E-Mail sehen Mitspieler und Trainer nicht.</li>
+          <li><b>Kader:</b> Name, Position, Mannschaft – für die Spiel- und Trainingsorganisation. Du legst diese Angaben bei der Registrierung selbst an und kannst sie im Profil ändern.</li>
           <li><b>Rückmeldungen:</b> Zu-/Absagen zu Terminen inkl. optionalem Grund. Bitte bei Absagen keine Gesundheitsdetails angeben – „krank“ oder „verletzt“ reicht.</li>
           <li><b>Strafen & Mannschaftskasse:</b> vergebene Strafen, Beträge und Zahlungsstatus.</li>
           <li><b>Freiwillige Profilangaben:</b> Foto, Geburtstag, Rückennummer – nur nach deiner Einwilligung im Profil. Fotos werden verkleinert und ohne Metadaten (z. B. GPS-Standort) gespeichert.</li>
-          <li><b>Auf deinem Gerät:</b> welcher Spieler du bist und Filtereinstellungen (localStorage). Es gibt keine Werbe- oder Analyse-Cookies.</li>
+          <li><b>Auf deinem Gerät:</b> deine Anmeldung (damit du angemeldet bleibst) und Filtereinstellungen (localStorage). Es gibt keine Werbe- oder Analyse-Cookies.</li>
         </ul>
         <h2 className="font-semibold text-slate-900">Wo liegen die Daten?</h2>
         <p>
@@ -24,7 +25,7 @@ export function PrivacyPage() {
         </p>
         <h2 className="font-semibold text-slate-900">Wer kann die Daten sehen?</h2>
         <p>
-          Alle, die den Link zur App haben. Gib den Link daher nur innerhalb der Mannschaft weiter.
+          Nur angemeldete Mitglieder der Mannschaft. Registrieren kann sich nur, wer den Einladungslink mit dem Team-Code hat – gib ihn daher nur innerhalb der Mannschaft weiter. Wer die Mannschaft verlässt, wird vom Trainer deaktiviert und sieht danach nichts mehr.
         </p>
         <h2 className="font-semibold text-slate-900">Deine Rechte</h2>
         <p>

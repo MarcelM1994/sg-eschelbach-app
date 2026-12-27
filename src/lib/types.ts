@@ -16,6 +16,8 @@ export interface Player {
   squads: Squad[];
   is_active: boolean;
   created_at: string;
+  /** Verknüpftes Konto (Supabase Auth) */
+  user_id?: string | null;
   /** Profil (optional, nur mit Einwilligung) */
   birthday?: string | null;
   show_birth_year?: boolean;

@@ -3,6 +3,8 @@ import { BottomNav, type Route } from './components/BottomNav';
 import { FineBanner } from './components/FineBanner';
 import { Header } from './components/Header';
 import { PlayerPicker } from './components/PlayerPicker';
+import { useAuth } from './components/AuthGate';
+import { isDemoMode } from './config';
 import { useClubData } from './hooks/useClubData';
 import { useKasse } from './hooks/useKasse';
 import { getSelectedPlayerId, isAdminUnlocked, setSelectedPlayerId } from './lib/localPrefs';
@@ -34,7 +36,10 @@ export default function App() {
   const kasse = useKasse();
   const { tables, error: tablesError } = useTables();
   const [route, setRoute] = useState<Route>(parseRoute);
-  const [playerId, setPlayerId] = useState<string | null>(getSelectedPlayerId);
+  const { player: authPlayer } = useAuth();
+  // Mit Anmeldung: Spieler des Kontos. Nur im Demo-Modus wählt man seinen Namen aus der Liste.
+  const [pickedId, setPickedId] = useState<string | null>(getSelectedPlayerId);
+  const playerId = isDemoMode ? pickedId : authPlayer?.id ?? null;
   const [pickerOpen, setPickerOpen] = useState(false);
   const [admin, setAdmin] = useState(isAdminUnlocked);
   const [seen, setSeen] = useState(() => localStorage.getItem(SEEN_KEY) ?? '');
@@ -75,18 +80,23 @@ export default function App() {
     void (myOpenFines.length ? nav.setAppBadge(myOpenFines.length) : nav.clearAppBadge?.())?.catch(() => {});
   }, [myOpenFines.length]);
 
-  const openPicker = () => setPickerOpen(true);
+  // Push-Abo dem angemeldeten Spieler zuordnen
+  useEffect(() => {
+    if (!isDemoMode && authPlayer) void syncPushPlayer(authPlayer.id);
+  }, [authPlayer]);
+
+  const openPicker = () => (isDemoMode ? setPickerOpen(true) : void data.reload());
   const fineBanner = <FineBanner openFines={myOpenFines} newFines={newFines} />;
 
   const selectPlayer = (id: string | null) => {
     setSelectedPlayerId(id);
-    setPlayerId(id);
+    setPickedId(id);
     void syncPushPlayer(id);
   };
 
   return (
     <div className="min-h-screen">
-      <Header route={route} currentPlayer={currentPlayer} onPickPlayer={() => setPickerOpen(true)} />
+      <Header route={route} currentPlayer={currentPlayer} onPickPlayer={() => (isDemoMode ? setPickerOpen(true) : (window.location.hash = '#/profil'))} />
       {route === 'admin' ? (
         <AdminPage data={data} unlocked={admin} onUnlock={setAdmin} />
       ) : route === 'fines' ? (
@@ -113,7 +123,7 @@ export default function App() {
         <HomePage data={data} tables={tables} currentPlayer={currentPlayer} isAdmin={admin} onNeedPlayer={openPicker} banner={fineBanner} instagram={kasse.settings.instagram || undefined} />
       )}
       <BottomNav route={route} finesBadge={newFines.length || myOpenFines.length} />
-      {pickerOpen && (
+      {isDemoMode && pickerOpen && (
         <PlayerPicker
           players={data.players}
           selectedId={currentPlayer?.id ?? null}

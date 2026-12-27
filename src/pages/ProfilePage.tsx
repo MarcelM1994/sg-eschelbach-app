@@ -1,13 +1,16 @@
 import { useRef, useState } from 'react';
-import { Camera, Loader2, ShieldCheck, Trash2 } from 'lucide-react';
+import { Camera, KeyRound, Loader2, LogOut, ShieldCheck, Trash2, UserRound } from 'lucide-react';
+import { PasswordInput, useAuth } from '../components/AuthGate';
+import { isDemoMode } from '../config';
+import * as auth from '../lib/auth';
 import { Avatar } from '../components/Avatar';
 import { NotificationsCard } from '../components/NotificationsCard';
 import { useToast } from '../components/Toast';
 import type { ClubData } from '../hooks/useClubData';
 import * as api from '../lib/api';
 import { prepareProfilePhoto } from '../lib/image';
-import type { Player } from '../lib/types';
-import { ROLE_LABELS } from '../lib/types';
+import type { Player, PlayerRole, Squad } from '../lib/types';
+import { ROLE_LABELS, SQUADS } from '../lib/types';
 
 export function ProfilePage({ data, currentPlayer, onNeedPlayer }: { data: ClubData; currentPlayer: Player | null; onNeedPlayer: () => void }) {
   if (!currentPlayer) {
@@ -123,6 +126,8 @@ function ProfileForm({ data, player }: { data: ClubData; player: Player }) {
 
       <NotificationsCard player={player} />
 
+      {!isDemoMode && <AccountCard data={data} player={player} />}
+
       <section className="card space-y-3">
         <label className="flex items-start gap-3 rounded-xl bg-slate-50 p-3 text-sm">
           <input type="checkbox" className="mt-1 h-4 w-4 accent-club-600" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
@@ -171,5 +176,89 @@ function ProfileForm({ data, player }: { data: ClubData; player: Player }) {
         )}
       </section>
     </div>
+  );
+}
+
+/** Eigene Stammdaten, Passwort und Abmelden */
+function AccountCard({ data, player }: { data: ClubData; player: Player }) {
+  const toast = useToast();
+  const { email, signOut } = useAuth();
+  const [name, setName] = useState(player.name);
+  const [squads, setSquads] = useState<Squad[]>(player.squads);
+  const [role, setRole] = useState<PlayerRole>(player.role);
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const changed = name.trim() !== player.name || role !== player.role || squads.join() !== player.squads.join();
+
+  const toggle = (s: Squad) => setSquads(squads.includes(s) ? squads.filter((x) => x !== s) : SQUADS.filter((x) => x === s || squads.includes(x)));
+
+  async function saveData() {
+    if (name.trim().split(/\s+/).length < 2) return toast('Bitte Vor- und Nachnamen angeben', 'error');
+    if (!squads.length) return toast('Bitte mindestens eine Mannschaft wählen', 'error');
+    setBusy(true);
+    try {
+      await api.updatePlayer(player.id, { name: name.trim().replace(/\s+/g, ' '), role, squads });
+      await data.reload();
+      toast('Gespeichert');
+    } catch (err) {
+      toast(`Fehler: ${err instanceof Error ? err.message : err}`, 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function savePassword() {
+    if (password.length < 8) return toast('Mindestens 8 Zeichen', 'error');
+    setBusy(true);
+    try {
+      await auth.updatePassword(password);
+      setPassword('');
+      toast('Passwort geändert');
+    } catch (err) {
+      toast(auth.authError(err), 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card space-y-3">
+      <h2 className="flex items-center gap-2 font-bold"><UserRound size={18} className="text-club-600" /> Mein Konto</h2>
+      <p className="text-sm text-slate-600">Angemeldet als <b>{email}</b></p>
+      <div>
+        <label className="label">Vor- und Nachname</label>
+        <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+      </div>
+      <div>
+        <label className="label">Mannschaft</label>
+        <div className="flex gap-2">
+          {SQUADS.map((s) => (
+            <button type="button" key={s} onClick={() => toggle(s)}
+              className={`flex-1 rounded-xl border px-2 py-2 text-sm font-medium ${squads.includes(s) ? 'border-club-600 bg-club-50 text-club-700' : 'border-slate-300 text-slate-600'}`}>
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <label className="label">Position</label>
+        <select className="input" value={role} onChange={(e) => setRole(e.target.value as PlayerRole)}>
+          {(Object.keys(ROLE_LABELS) as PlayerRole[]).map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+        </select>
+      </div>
+      {changed && <button disabled={busy} onClick={saveData} className="btn-primary w-full">Änderungen speichern</button>}
+
+      <div className="border-t border-slate-100 pt-3">
+        <label className="label flex items-center gap-1.5"><KeyRound size={14} /> Neues Passwort</label>
+        <div className="flex gap-2">
+          <div className="flex-1"><PasswordInput value={password} onChange={setPassword} autoComplete="new-password" placeholder="mindestens 8 Zeichen" /></div>
+          <button disabled={busy || !password} onClick={savePassword} className="btn-secondary shrink-0">Ändern</button>
+        </div>
+      </div>
+
+      <button onClick={() => { if (confirm('Auf diesem Gerät abmelden?')) void signOut(); }} className="btn-secondary w-full text-red-600">
+        <LogOut size={16} /> Abmelden
+      </button>
+    </section>
   );
 }

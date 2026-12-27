@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { BellRing, Copy, Instagram, KeyRound, Loader2, RefreshCw } from 'lucide-react';
+import { BellRing, Copy, Instagram, KeyRound, Loader2, RefreshCw, Share2 } from 'lucide-react';
 import { effectiveAdminPin } from '../config';
-import { rememberTeamCodeHash } from '../components/TeamGate';
+import { inviteLink } from '../lib/auth';
+import { isDemoMode } from '../config';
 import { useToast } from '../components/Toast';
 import * as api from '../lib/api';
 import { generateVapidKeys, getPushConfig } from '../lib/push';
@@ -23,16 +24,21 @@ export function AppSetup() {
 
   async function saveCode(value: string | null) {
     try {
-      const h = value ? await api.hashTeamCode(value) : '';
+      const plain = value?.trim() ?? '';
+      const h = plain ? await api.hashTeamCode(plain) : '';
+      // Ein bereits gesetzter Code wird nur übernommen (für den Einladungslink), ein neuer ersetzt den alten
       await api.saveSetting('team_code_hash', h);
-      rememberTeamCodeHash(h || null);
+      await api.saveSetting('invite_code', plain);
       setSettings(await api.fetchSettings());
       setCode('');
-      toast(value ? 'Team-Code gesetzt' : 'Team-Code entfernt');
+      toast(plain ? 'Team-Code gespeichert' : 'Team-Code entfernt');
     } catch (err) {
       toast(`Fehler: ${err instanceof Error ? err.message : err}`, 'error');
     }
   }
+
+  const link = settings?.invite_code ? inviteLink(settings.invite_code) : '';
+  const shareText = `Unsere Vereins-App der SG 2000 Eschelbach: Link öffnen, registrieren und mit deinem Namen anmelden 👉 ${link}`;
 
   async function testReminders() {
     setDry('…');
@@ -45,19 +51,32 @@ export function AppSetup() {
   return (
     <div className="space-y-4">
       <section className="card space-y-2">
-        <h2 className="flex items-center gap-2 font-bold"><KeyRound size={18} className="text-club-600" /> Team-Code</h2>
+        <h2 className="flex items-center gap-2 font-bold"><KeyRound size={18} className="text-club-600" /> Einladung & Team-Code</h2>
         <p className="text-sm text-slate-600">
-          Wer die App öffnet, muss einmal pro Gerät diesen Code eingeben. Schützt vor zufälligen Besuchern, die den Link bekommen –
-          ist aber kein echter Login. Den Code z. B. in der Mannschafts-WhatsApp-Gruppe teilen.
+          {isDemoMode
+            ? 'Im Demo-Modus gibt es keine Anmeldung.'
+            : 'Neue Spieler registrieren sich selbst. Dafür brauchen sie den Team-Code – der steckt im Einladungslink. Den Link einfach in die Mannschaftsgruppe schicken.'}
         </p>
         {settings == null ? <Loader2 className="animate-spin text-slate-400" /> : (
           <>
-            <p className="text-sm">Status: {settings.team_code_hash ? <b className="text-emerald-700">aktiv</b> : <b className="text-slate-500">aus</b>}</p>
+            <p className="text-sm">Team-Code: {settings.team_code_hash ? <b className="text-emerald-700">aktiv</b> : <b className="text-red-600">aus – jeder mit dem Link kann sich registrieren</b>}</p>
+            {link ? (
+              <div className="space-y-2 rounded-xl bg-slate-50 p-3">
+                <div className="break-all text-sm font-medium">{link}</div>
+                <div className="flex gap-2">
+                  <button onClick={() => copy(link)} className="btn-secondary flex-1 !py-2 text-sm"><Copy size={14} /> Kopieren</button>
+                  <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer" className="btn-primary flex-1 !py-2 text-sm"><Share2 size={14} /> WhatsApp</a>
+                </div>
+              </div>
+            ) : settings.team_code_hash ? (
+              <p className="text-sm text-amber-700">Gib den aktuellen Team-Code (oder einen neuen) unten ein, dann erscheint hier der Einladungslink.</p>
+            ) : null}
             <div className="flex gap-2">
-              <input className="input" placeholder={settings.team_code_hash ? 'Neuer Code' : 'z. B. rotweiss2000'} value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" />
-              <button disabled={code.trim().length < 4} onClick={() => saveCode(code)} className="btn-primary shrink-0">Setzen</button>
+              <input className="input" placeholder={settings.team_code_hash ? 'Team-Code eingeben' : 'z. B. rotweiss2000'} value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" />
+              <button disabled={code.trim().length < 4} onClick={() => saveCode(code)} className="btn-primary shrink-0">Speichern</button>
             </div>
-            {settings.team_code_hash && <button onClick={() => saveCode(null)} className="text-sm text-slate-500 underline">Team-Code entfernen</button>}
+            <p className="text-xs text-slate-500">Ein neuer Code gilt nur für neue Registrierungen – wer schon angemeldet ist, bleibt es.</p>
+            {settings.team_code_hash && <button onClick={() => { if (confirm('Team-Code entfernen? Dann kann sich jeder registrieren, der die Adresse kennt.')) void saveCode(null); }} className="text-sm text-slate-500 underline">Team-Code entfernen</button>}
           </>
         )}
       </section>

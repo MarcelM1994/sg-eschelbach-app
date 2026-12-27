@@ -241,3 +241,19 @@ Die Daten kommen von `/api/goal-analysis?squad=1|2` direkt aus den Spielberichte
 (Kreuztabelle der Staffel → Spielseiten → Torminuten) und aktualisieren sich von selbst.
 Damit jedes Spiel nur einmal abgerufen wird, im Supabase SQL Editor einmalig
 `supabase/migrations/005_toranalyse.sql` ausführen (ohne die Tabelle funktioniert es auch, nur langsamer).
+
+## Update 6: Anmeldung
+
+Statt den eigenen Namen aus einer Liste zu wählen, meldet sich jeder mit **E-Mail und Passwort** an.
+Neue Spieler registrieren sich selbst über den **Einladungslink** (enthält den Team-Code) und legen dabei
+Name, Mannschaft und Position an. Alle Daten sind nur noch für angemeldete, aktive Teammitglieder sichtbar.
+
+Einrichtung:
+
+1. Vercel → Settings → Environment Variables: `SUPABASE_SERVICE_ROLE_KEY` setzen (Supabase → Project Settings → API Keys → secret/service_role). Die Serverfunktionen (Spielplan-Sync, Erinnerungen, Kalender-Abo, Push) brauchen ihn, sobald die Daten gesperrt sind.
+2. Supabase → SQL Editor: `supabase/migrations/006_anmeldung.sql` ausführen. Beim ersten Ausführen wird die alte Namensliste entfernt.
+3. Supabase → Authentication → Sign In / Providers → Email: **„Confirm email" ausschalten** (der kostenlose Mailversand schafft nur wenige Mails pro Stunde).
+4. Supabase → Authentication → URL Configuration: Site URL `https://sg-eschelbach-app.vercel.app` (für „Passwort vergessen").
+5. In der App: Trainer-Bereich → App-Einstellungen → „Einladung & Team-Code": Code eingeben → Einladungslink per WhatsApp teilen.
+
+Wer die Mannschaft verlässt, wird im Trainer-Bereich deaktiviert und sieht danach nichts mehr.

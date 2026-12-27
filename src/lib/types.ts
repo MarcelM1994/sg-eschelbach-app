@@ -1,6 +1,8 @@
 export type Squad = '1. Mannschaft' | '2. Mannschaft';
 export type EventSquad = Squad | 'BOTH';
 export type PlayerRole = 'GK' | 'DEF' | 'MID' | 'FWD' | 'STAFF';
+/** Funktion im Team – zusätzlich zur Position (z. B. Torwart + Co-Trainer) */
+export type StaffFunction = 'SPIELERTRAINER' | 'TRAINER' | 'CO_TRAINER' | 'TORWARTTRAINER' | 'BETREUER';
 export type EventType = 'MATCH' | 'TRAINING' | 'OTHER';
 export type MatchStatus = 'SCHEDULED' | 'LIVE' | 'FINISHED' | 'CANCELED';
 export type AttendanceStatus = 'YES' | 'NO' | 'MAYBE';
@@ -18,6 +20,7 @@ export interface Player {
   created_at: string;
   /** Verknüpftes Konto (Supabase Auth) */
   user_id?: string | null;
+  staff_function?: StaffFunction | null;
   /** Profil (optional, nur mit Einwilligung) */
   birthday?: string | null;
   show_birth_year?: boolean;
@@ -75,8 +78,23 @@ export const ROLE_LABELS: Record<PlayerRole, string> = {
   DEF: 'Abwehr',
   MID: 'Mittelfeld',
   FWD: 'Sturm',
-  STAFF: 'Trainer/Staff',
+  STAFF: 'Kein Spieler (nur Staff)',
 };
+
+export const FUNCTION_LABELS: Record<StaffFunction, string> = {
+  SPIELERTRAINER: 'Spielertrainer',
+  TRAINER: 'Trainer',
+  CO_TRAINER: 'Co-Trainer',
+  TORWARTTRAINER: 'Torwarttrainer',
+  BETREUER: 'Betreuer',
+};
+
+/** z. B. "Torwart · Co-Trainer" oder "Trainer" (Staff ohne Position) */
+export function roleText(p: Pick<Player, 'role' | 'staff_function'>): string {
+  const fn = p.staff_function ? FUNCTION_LABELS[p.staff_function] : '';
+  if (p.role === 'STAFF') return fn || 'Staff';
+  return fn ? `${ROLE_LABELS[p.role]} · ${fn}` : ROLE_LABELS[p.role];
+}
 
 export const STATUS_LABELS: Record<MatchStatus, string> = {
   SCHEDULED: 'Geplant',

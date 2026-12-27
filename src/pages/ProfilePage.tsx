@@ -9,8 +9,9 @@ import { useToast } from '../components/Toast';
 import type { ClubData } from '../hooks/useClubData';
 import * as api from '../lib/api';
 import { prepareProfilePhoto } from '../lib/image';
-import type { Player, PlayerRole, Squad } from '../lib/types';
-import { ROLE_LABELS, SQUADS } from '../lib/types';
+import type { Player, PlayerRole, Squad, StaffFunction } from '../lib/types';
+import { SQUADS, roleText } from '../lib/types';
+import { RoleFields } from '../components/RoleFields';
 
 export function ProfilePage({ data, currentPlayer, onNeedPlayer }: { data: ClubData; currentPlayer: Player | null; onNeedPlayer: () => void }) {
   if (!currentPlayer) {
@@ -109,7 +110,7 @@ function ProfileForm({ data, player }: { data: ClubData; player: Player }) {
         </div>
         <div className="min-w-0">
           <h1 className="text-xl font-bold">{player.name}</h1>
-          <p className="text-sm text-slate-600">{ROLE_LABELS[player.role]} · {player.squads.join(' & ')}</p>
+          <p className="text-sm text-slate-600">{roleText(player)} · {player.squads.join(' & ')}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button disabled={busy || !consent} onClick={() => fileRef.current?.click()} className="btn-secondary !px-3 !py-1.5 text-xs">
               <Camera size={14} /> {player.photo_url ? 'Foto ändern' : 'Foto hochladen'}
@@ -186,18 +187,20 @@ function AccountCard({ data, player }: { data: ClubData; player: Player }) {
   const [name, setName] = useState(player.name);
   const [squads, setSquads] = useState<Squad[]>(player.squads);
   const [role, setRole] = useState<PlayerRole>(player.role);
+  const [fn, setFn] = useState<StaffFunction | null>(player.staff_function ?? null);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const changed = name.trim() !== player.name || role !== player.role || squads.join() !== player.squads.join();
+  const changed = name.trim() !== player.name || role !== player.role || fn !== (player.staff_function ?? null) || squads.join() !== player.squads.join();
 
   const toggle = (s: Squad) => setSquads(squads.includes(s) ? squads.filter((x) => x !== s) : SQUADS.filter((x) => x === s || squads.includes(x)));
 
   async function saveData() {
     if (name.trim().split(/\s+/).length < 2) return toast('Bitte Vor- und Nachnamen angeben', 'error');
     if (!squads.length) return toast('Bitte mindestens eine Mannschaft wählen', 'error');
+    if (role === 'STAFF' && !fn) return toast('Bitte eine Funktion wählen', 'error');
     setBusy(true);
     try {
-      await api.updatePlayer(player.id, { name: name.trim().replace(/\s+/g, ' '), role, squads });
+      await api.updatePlayer(player.id, { name: name.trim().replace(/\s+/g, ' '), role, staff_function: fn, squads });
       await data.reload();
       toast('Gespeichert');
     } catch (err) {
@@ -240,12 +243,7 @@ function AccountCard({ data, player }: { data: ClubData; player: Player }) {
           ))}
         </div>
       </div>
-      <div>
-        <label className="label">Position</label>
-        <select className="input" value={role} onChange={(e) => setRole(e.target.value as PlayerRole)}>
-          {(Object.keys(ROLE_LABELS) as PlayerRole[]).map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
-        </select>
-      </div>
+      <RoleFields role={role} setRole={setRole} fn={fn} setFn={setFn} />
       {changed && <button disabled={busy} onClick={saveData} className="btn-primary w-full">Änderungen speichern</button>}
 
       <div className="border-t border-slate-100 pt-3">

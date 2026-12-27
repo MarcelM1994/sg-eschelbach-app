@@ -6,8 +6,9 @@ import { PrivacyPage } from '../pages/PrivacyPage';
 import * as auth from '../lib/auth';
 import { disablePush } from '../lib/push';
 import { supabase } from '../lib/supabase';
-import type { Player, PlayerRole, Squad } from '../lib/types';
-import { ROLE_LABELS, SQUADS } from '../lib/types';
+import type { Player, PlayerRole, Squad, StaffFunction } from '../lib/types';
+import { SQUADS } from '../lib/types';
+import { RoleFields } from './RoleFields';
 
 interface AuthState {
   /** Spieler des angemeldeten Kontos (im Demo-Modus null) */
@@ -236,10 +237,11 @@ function LoginForm({ onDone, onForgot }: { onDone: () => void; onForgot: () => v
   );
 }
 
-function ProfileFields({ name, setName, squads, setSquads, role, setRole }: {
+function ProfileFields({ name, setName, squads, setSquads, role, setRole, fn, setFn }: {
   name: string; setName: (v: string) => void;
   squads: Squad[]; setSquads: (v: Squad[]) => void;
   role: PlayerRole; setRole: (v: PlayerRole) => void;
+  fn: StaffFunction | null; setFn: (v: StaffFunction | null) => void;
 }) {
   const toggle = (s: Squad) => setSquads(squads.includes(s) ? squads.filter((x) => x !== s) : SQUADS.filter((x) => x === s || squads.includes(x)));
   return (
@@ -260,12 +262,7 @@ function ProfileFields({ name, setName, squads, setSquads, role, setRole }: {
         </div>
         <p className="mt-1 text-xs text-slate-500">Beide antippen, wenn du in beiden Mannschaften spielst.</p>
       </div>
-      <div>
-        <label className="label">Position</label>
-        <select className="input" value={role} onChange={(e) => setRole(e.target.value as PlayerRole)}>
-          {(Object.keys(ROLE_LABELS) as PlayerRole[]).map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
-        </select>
-      </div>
+      <RoleFields role={role} setRole={setRole} fn={fn} setFn={setFn} />
     </>
   );
 }
@@ -293,6 +290,7 @@ function RegisterForm({ inviteCode, onDone }: { inviteCode: string; onDone: (joi
   const [name, setName] = useState(pending?.name ?? '');
   const [squads, setSquads] = useState<Squad[]>(pending?.squads ?? ['1. Mannschaft']);
   const [role, setRole] = useState<PlayerRole>(pending?.role ?? 'MID');
+  const [fn, setFn] = useState<StaffFunction | null>(pending?.fn ?? null);
   const [code, setCode] = useState(inviteCode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -304,10 +302,11 @@ function RegisterForm({ inviteCode, onDone }: { inviteCode: string; onDone: (joi
     e.preventDefault();
     if (name.trim().split(/\s+/).length < 2) return setError('Bitte Vor- und Nachnamen angeben.');
     if (!squads.length) return setError('Bitte mindestens eine Mannschaft auswählen.');
+    if (role === 'STAFF' && !fn) return setError('Bitte deine Funktion auswählen (z. B. Trainer oder Betreuer).');
     if (password.length < 8) return setError('Das Passwort ist zu kurz (mindestens 8 Zeichen).');
     setBusy(true);
     setError('');
-    const profile = { name: name.trim().replace(/\s+/g, ' '), role, squads };
+    const profile = { name: name.trim().replace(/\s+/g, ' '), role, fn, squads };
     try {
       auth.savePendingProfile(profile);
       const hasSession = await auth.signUp(email, password);
@@ -342,7 +341,7 @@ function RegisterForm({ inviteCode, onDone }: { inviteCode: string; onDone: (joi
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <ProfileFields name={name} setName={setName} squads={squads} setSquads={setSquads} role={role} setRole={setRole} />
+      <ProfileFields name={name} setName={setName} squads={squads} setSquads={setSquads} role={role} setRole={setRole} fn={fn} setFn={setFn} />
       <div>
         <label className="label">E-Mail</label>
         <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" autoCapitalize="none" required />
@@ -443,6 +442,7 @@ function JoinForm({ email, inviteCode, initialError, onJoined, onSignOut }: { em
   const [name, setName] = useState(pending?.name ?? '');
   const [squads, setSquads] = useState<Squad[]>(pending?.squads ?? ['1. Mannschaft']);
   const [role, setRole] = useState<PlayerRole>(pending?.role ?? 'MID');
+  const [fn, setFn] = useState<StaffFunction | null>(pending?.fn ?? null);
   const [code, setCode] = useState(inviteCode);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError);
@@ -451,10 +451,11 @@ function JoinForm({ email, inviteCode, initialError, onJoined, onSignOut }: { em
     e.preventDefault();
     if (name.trim().split(/\s+/).length < 2) return setError('Bitte Vor- und Nachnamen angeben.');
     if (!squads.length) return setError('Bitte mindestens eine Mannschaft auswählen.');
+    if (role === 'STAFF' && !fn) return setError('Bitte deine Funktion auswählen (z. B. Trainer oder Betreuer).');
     setBusy(true);
     setError('');
     try {
-      const p = await auth.joinTeam({ name: name.trim().replace(/\s+/g, ' '), role, squads, code });
+      const p = await auth.joinTeam({ name: name.trim().replace(/\s+/g, ' '), role, fn, squads, code });
       auth.clearPendingProfile();
       auth.clearInviteCode();
       onJoined(p);
@@ -468,7 +469,7 @@ function JoinForm({ email, inviteCode, initialError, onJoined, onSignOut }: { em
   return (
     <form onSubmit={submit} className="space-y-3">
       <p className="text-sm text-slate-600">Angemeldet als <b>{email}</b>. Noch ein Schritt: Wer bist du?</p>
-      <ProfileFields name={name} setName={setName} squads={squads} setSquads={setSquads} role={role} setRole={setRole} />
+      <ProfileFields name={name} setName={setName} squads={squads} setSquads={setSquads} role={role} setRole={setRole} fn={fn} setFn={setFn} />
       {codeRequired && <CodeField code={code} setCode={setCode} fromLink={false} />}
       <ErrorText text={error} />
       <button disabled={busy} className="btn-primary w-full">{busy ? <Loader2 size={18} className="animate-spin" /> : 'Zur Mannschaft hinzufügen'}</button>

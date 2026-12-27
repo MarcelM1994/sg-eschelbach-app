@@ -1,6 +1,6 @@
 /** Anmeldung über Supabase Auth (E-Mail + Passwort). */
 import { supabase } from './supabase';
-import type { Player, PlayerRole, Squad } from './types';
+import type { Player, PlayerRole, Squad, StaffFunction } from './types';
 
 function sb() {
   if (!supabase) throw new Error('Supabase ist nicht konfiguriert');
@@ -64,10 +64,13 @@ export async function fetchMyPlayer(userId: string): Promise<Player | null> {
   return data as Player | null;
 }
 
-export async function joinTeam(p: { name: string; role: PlayerRole; squads: Squad[]; code: string }): Promise<Player> {
-  const { data, error } = await sb().rpc('join_team', { p_name: p.name, p_role: p.role, p_squads: p.squads, p_code: p.code });
-  if (error) throw error;
-  return data as Player;
+export async function joinTeam(p: { name: string; role: PlayerRole; fn: StaffFunction | null; squads: Squad[]; code: string }): Promise<Player> {
+  const args = { p_name: p.name, p_role: p.role, p_squads: p.squads, p_code: p.code };
+  let res = await sb().rpc('join_team', { ...args, p_function: p.fn });
+  // Datenbank noch ohne Update 7: ohne Funktion registrieren
+  if (res.error?.code === 'PGRST202') res = await sb().rpc('join_team', args);
+  if (res.error) throw res.error;
+  return res.data as Player;
 }
 
 export async function teamCodeRequired(): Promise<boolean> {
@@ -95,7 +98,7 @@ export const inviteLink = (code: string) => `${window.location.origin}/?code=${e
 
 // Bei aktiver E-Mail-Bestätigung: Profilangaben bis zur ersten Anmeldung merken
 const PENDING_KEY = 'sge-pending-profile';
-export type PendingProfile = { name: string; role: PlayerRole; squads: Squad[] };
+export type PendingProfile = { name: string; role: PlayerRole; fn?: StaffFunction | null; squads: Squad[] };
 export const savePendingProfile = (p: PendingProfile) => localStorage.setItem(PENDING_KEY, JSON.stringify(p));
 export function loadPendingProfile(): PendingProfile | null {
   try {

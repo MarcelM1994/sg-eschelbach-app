@@ -5,7 +5,8 @@ import { useToast } from '../components/Toast';
 import type { ClubData } from '../hooks/useClubData';
 import * as api from '../lib/api';
 import type { Player, PlayerRole, Squad } from '../lib/types';
-import { ROLE_LABELS, SQUADS } from '../lib/types';
+import { FUNCTION_LABELS, ROLE_LABELS, SQUADS } from '../lib/types';
+import type { StaffFunction } from '../lib/types';
 
 const ROLES: PlayerRole[] = ['GK', 'DEF', 'MID', 'FWD', 'STAFF'];
 
@@ -74,7 +75,10 @@ export function PlayersAdmin({ data }: { data: ClubData }) {
             }`}>{p.role}</span>
             <div className="min-w-0 flex-1">
               <div className="truncate font-medium">{p.name}</div>
-              <div className="text-xs text-slate-500">{p.squads.map((s) => s.replace(' Mannschaft', '')).join(' + ')} Mannschaft</div>
+              <div className="text-xs text-slate-500">
+                {p.squads.map((s) => s.replace(' Mannschaft', '')).join(' + ')} Mannschaft
+                {p.staff_function && <span className="ml-1.5 rounded bg-slate-200 px-1 font-semibold text-slate-700">{FUNCTION_LABELS[p.staff_function]}</span>}
+              </div>
             </div>
             <button onClick={() => setEditing(p)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100" aria-label="Bearbeiten"><Pencil size={16} /></button>
             <button onClick={() => toggleActive(p)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100" aria-label={p.is_active ? 'Deaktivieren' : 'Aktivieren'}>
@@ -106,6 +110,7 @@ function PlayerForm({
   const [name, setName] = useState(initial.name ?? '');
   const [role, setRole] = useState<PlayerRole>(initial.role ?? 'MID');
   const [squads, setSquads] = useState<Squad[]>(initial.squads ?? ['1. Mannschaft']);
+  const [fn, setFn] = useState<StaffFunction | null>(initial.staff_function ?? null);
   const [err, setErr] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -115,7 +120,7 @@ function PlayerForm({
     if (!squads.length) return setErr('Mindestens eine Mannschaft wählen');
     setSaving(true);
     try {
-      await onSave({ ...(initial.id ? { id: initial.id } : {}), name: name.trim(), role, squads: SQUADS.filter((s) => squads.includes(s)), is_active: initial.is_active ?? true });
+      await onSave({ ...(initial.id ? { id: initial.id } : {}), name: name.trim(), role, staff_function: fn, squads: SQUADS.filter((s) => squads.includes(s)), is_active: initial.is_active ?? true });
       onClose();
     } catch (error) {
       setErr(error instanceof Error ? error.message : String(error));
@@ -158,6 +163,13 @@ function PlayerForm({
           </div>
           <p className="mt-1 text-xs text-slate-500">{ROLE_LABELS[role]}</p>
         </div>
+        <label className="block">
+          <span className="label">Funktion</span>
+          <select className="input" value={fn ?? ''} onChange={(e) => setFn((e.target.value || null) as StaffFunction | null)}>
+            <option value="">Keine</option>
+            {(Object.keys(FUNCTION_LABELS) as StaffFunction[]).map((f) => <option key={f} value={f}>{FUNCTION_LABELS[f]}</option>)}
+          </select>
+        </label>
         <div>
           <span className="label">Mannschaft(en)</span>
           <div className="grid grid-cols-2 gap-2">

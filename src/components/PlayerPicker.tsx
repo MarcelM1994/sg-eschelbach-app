@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search, UserRound } from 'lucide-react';
 import { Modal } from './Modal';
 import type { Player } from '../lib/types';
-import { ROLE_LABELS, SQUADS } from '../lib/types';
+import { SQUADS, roleText } from '../lib/types';
 
 interface Props {
   players: Player[];
@@ -60,7 +60,7 @@ export function PlayerPicker({ players, selectedId, onSelect, onClose }: Props) 
                   >
                     <span className="font-medium">{p.name}</span>
                     <span className="text-xs text-slate-500">
-                      {ROLE_LABELS[p.role]}
+                      {roleText(p)}
                       {p.squads.length > 1 ? ' · 1+2' : ''}
                     </span>
                   </button>

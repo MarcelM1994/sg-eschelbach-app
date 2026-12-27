@@ -553,3 +553,9 @@ begin
 end $$;
 revoke all on function public.join_team(text, text, text[], text, text) from public, anon;
 grant execute on function public.join_team(text, text, text[], text, text) to authenticated;
+
+-- Update 8: Funktion Verantwortlicher (identisch mit migrations/008_verantwortlicher.sql)
+alter table public.players drop constraint if exists players_staff_function_valid;
+alter table public.players add constraint players_staff_function_valid
+  check (staff_function is null or staff_function in
+         ('VERANTWORTLICHER', 'SPIELERTRAINER', 'TRAINER', 'CO_TRAINER', 'TORWARTTRAINER', 'BETREUER'));

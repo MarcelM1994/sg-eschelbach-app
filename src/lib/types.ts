@@ -2,7 +2,7 @@ export type Squad = '1. Mannschaft' | '2. Mannschaft';
 export type EventSquad = Squad | 'BOTH';
 export type PlayerRole = 'GK' | 'DEF' | 'MID' | 'FWD' | 'STAFF';
 /** Funktion im Team – zusätzlich zur Position (z. B. Torwart + Co-Trainer) */
-export type StaffFunction = 'SPIELERTRAINER' | 'TRAINER' | 'CO_TRAINER' | 'TORWARTTRAINER' | 'BETREUER';
+export type StaffFunction = 'VERANTWORTLICHER' | 'SPIELERTRAINER' | 'TRAINER' | 'CO_TRAINER' | 'TORWARTTRAINER' | 'BETREUER';
 export type EventType = 'MATCH' | 'TRAINING' | 'OTHER';
 export type MatchStatus = 'SCHEDULED' | 'LIVE' | 'FINISHED' | 'CANCELED';
 export type AttendanceStatus = 'YES' | 'NO' | 'MAYBE';
@@ -82,6 +82,7 @@ export const ROLE_LABELS: Record<PlayerRole, string> = {
 };
 
 export const FUNCTION_LABELS: Record<StaffFunction, string> = {
+  VERANTWORTLICHER: 'Verantwortlicher',
   SPIELERTRAINER: 'Spielertrainer',
   TRAINER: 'Trainer',
   CO_TRAINER: 'Co-Trainer',

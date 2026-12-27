@@ -1,6 +1,6 @@
 export type Squad = '1. Mannschaft' | '2. Mannschaft';
 export type EventSquad = Squad | 'BOTH';
-export type PlayerRole = 'GK' | 'DEF' | 'MID' | 'FWD' | 'STAFF';
+export type PlayerRole = 'GK' | 'FIELD' | 'STAFF';
 /** Funktion im Team – zusätzlich zur Position (z. B. Torwart + Co-Trainer) */
 export type StaffFunction = 'VERANTWORTLICHER' | 'SPIELERTRAINER' | 'TRAINER' | 'CO_TRAINER' | 'TORWARTTRAINER' | 'BETREUER';
 export type EventType = 'MATCH' | 'TRAINING' | 'OTHER';
@@ -75,9 +75,7 @@ export interface SocialPost {
 
 export const ROLE_LABELS: Record<PlayerRole, string> = {
   GK: 'Torwart',
-  DEF: 'Abwehr',
-  MID: 'Mittelfeld',
-  FWD: 'Sturm',
+  FIELD: 'Spieler',
   STAFF: 'Kein Spieler (nur Staff)',
 };
 

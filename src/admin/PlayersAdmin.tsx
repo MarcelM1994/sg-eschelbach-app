@@ -8,7 +8,8 @@ import type { Player, PlayerRole, Squad } from '../lib/types';
 import { FUNCTION_LABELS, ROLE_LABELS, SQUADS } from '../lib/types';
 import type { StaffFunction } from '../lib/types';
 
-const ROLES: PlayerRole[] = ['GK', 'DEF', 'MID', 'FWD', 'STAFF'];
+const ROLES: PlayerRole[] = ['GK', 'FIELD', 'STAFF'];
+const ROLE_SHORT: Record<PlayerRole, string> = { GK: 'TW', FIELD: 'SP', STAFF: 'STAFF' };
 
 export function PlayersAdmin({ data }: { data: ClubData }) {
   const toast = useToast();
@@ -54,7 +55,7 @@ export function PlayersAdmin({ data }: { data: ClubData }) {
         ))}
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <button onClick={() => setEditing({ role: 'MID', squads: ['1. Mannschaft'], is_active: true })} className="btn-primary">
+        <button onClick={() => setEditing({ role: 'FIELD', squads: ['1. Mannschaft'], is_active: true })} className="btn-primary">
           <Plus size={16} /> Spieler
         </button>
         <select className="input !w-auto" value={filter} onChange={(e) => setFilter(e.target.value as 'ALL' | Squad)}>
@@ -72,7 +73,7 @@ export function PlayersAdmin({ data }: { data: ClubData }) {
           <li key={p.id} className={`flex items-center gap-3 px-3 py-2.5 ${p.is_active ? '' : 'opacity-50'}`}>
             <span className={`w-12 shrink-0 rounded-md py-0.5 text-center text-[11px] font-bold ${
               p.role === 'GK' ? 'bg-amber-100 text-amber-800' : p.role === 'STAFF' ? 'bg-slate-200 text-slate-700' : 'bg-club-100 text-club-700'
-            }`}>{p.role}</span>
+            }`}>{ROLE_SHORT[p.role]}</span>
             <div className="min-w-0 flex-1">
               <div className="truncate font-medium">{p.name}</div>
               <div className="text-xs text-slate-500">
@@ -108,7 +109,7 @@ function PlayerForm({
   initial, onSave, onClose,
 }: { initial: Partial<Player>; onSave: (p: Partial<Player> & Pick<Player, 'name' | 'role' | 'squads'>) => Promise<void>; onClose: () => void }) {
   const [name, setName] = useState(initial.name ?? '');
-  const [role, setRole] = useState<PlayerRole>(initial.role ?? 'MID');
+  const [role, setRole] = useState<PlayerRole>(initial.role ?? 'FIELD');
   const [squads, setSquads] = useState<Squad[]>(initial.squads ?? ['1. Mannschaft']);
   const [fn, setFn] = useState<StaffFunction | null>(initial.staff_function ?? null);
   const [err, setErr] = useState<string | null>(null);
@@ -148,7 +149,7 @@ function PlayerForm({
         </label>
         <div>
           <span className="label">Position</span>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-3 gap-1.5">
             {ROLES.map((r) => (
               <button
                 type="button"
@@ -157,11 +158,10 @@ function PlayerForm({
                 title={ROLE_LABELS[r]}
                 className={`rounded-xl border-2 py-2 text-xs font-bold ${role === r ? 'border-club-600 bg-club-50 text-club-700' : 'border-slate-200 text-slate-600'}`}
               >
-                {r}
+                {r === 'STAFF' ? 'Kein Spieler' : ROLE_LABELS[r]}
               </button>
             ))}
           </div>
-          <p className="mt-1 text-xs text-slate-500">{ROLE_LABELS[role]}</p>
         </div>
         <label className="block">
           <span className="label">Funktion</span>

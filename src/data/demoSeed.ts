@@ -28,15 +28,15 @@ function hash(s: string) {
 
 export function createDemoData() {
   const players: Player[] = [
-    P('Jonas Keller', 'GK', S1), P('Tim Brandt', 'DEF', S1), P('Lukas Weber', 'DEF', S1),
-    P('Felix Hartmann', 'DEF', S1), P('Niklas Schuster', 'DEF', S1), P('David Lang', 'MID', S1),
-    P('Marco Seitz', 'MID', S1), P('Kevin Roth', 'MID', S1), P('Simon Wolf', 'MID', S1),
-    P('Jannik Frey', 'FWD', S1), P('Dominik Bauer', 'FWD', S1),
-    P('Patrick Engel', 'GK', BOTH), P('Florian Maier', 'DEF', BOTH), P('Sebastian Kraus', 'MID', BOTH),
-    P('Moritz Becker', 'FWD', BOTH),
-    P('Andreas Vogt', 'GK', S2), P('Christian Huber', 'DEF', S2), P('Daniel Fuchs', 'DEF', S2),
-    P('Benjamin Schäfer', 'DEF', S2), P('Manuel Ziegler', 'MID', S2), P('Philipp Graf', 'MID', S2),
-    P('Tobias Kern', 'MID', S2), P('Stefan Haas', 'FWD', S2), P('Marcel Ott', 'FWD', S2),
+    P('Jonas Keller', 'GK', S1), P('Tim Brandt', 'FIELD', S1), P('Lukas Weber', 'FIELD', S1),
+    P('Felix Hartmann', 'FIELD', S1), P('Niklas Schuster', 'FIELD', S1), P('David Lang', 'FIELD', S1),
+    P('Marco Seitz', 'FIELD', S1), P('Kevin Roth', 'FIELD', S1), P('Simon Wolf', 'FIELD', S1),
+    P('Jannik Frey', 'FIELD', S1), P('Dominik Bauer', 'FIELD', S1),
+    P('Patrick Engel', 'GK', BOTH), P('Florian Maier', 'FIELD', BOTH), P('Sebastian Kraus', 'FIELD', BOTH),
+    P('Moritz Becker', 'FIELD', BOTH),
+    P('Andreas Vogt', 'GK', S2), P('Christian Huber', 'FIELD', S2), P('Daniel Fuchs', 'FIELD', S2),
+    P('Benjamin Schäfer', 'FIELD', S2), P('Manuel Ziegler', 'FIELD', S2), P('Philipp Graf', 'FIELD', S2),
+    P('Tobias Kern', 'FIELD', S2), P('Stefan Haas', 'FIELD', S2), P('Marcel Ott', 'FIELD', S2),
     P('Trainer Thomas Brenner', 'STAFF', S1), P('Trainer Uwe Kling', 'STAFF', S2),
   ];
 

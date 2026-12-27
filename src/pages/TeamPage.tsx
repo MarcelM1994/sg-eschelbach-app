@@ -6,8 +6,7 @@ import type { Player, PlayerRole } from '../lib/types';
 import { FUNCTION_LABELS } from '../lib/types';
 
 const GROUPS: { role: PlayerRole; label: string }[] = [
-  { role: 'GK', label: 'Tor' }, { role: 'DEF', label: 'Abwehr' }, { role: 'MID', label: 'Mittelfeld' },
-  { role: 'FWD', label: 'Sturm' },
+  { role: 'GK', label: 'Torwart' }, { role: 'FIELD', label: 'Spieler' },
 ];
 
 const FN_ORDER = Object.keys(FUNCTION_LABELS);

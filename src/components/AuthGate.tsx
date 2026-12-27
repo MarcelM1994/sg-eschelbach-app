@@ -289,7 +289,7 @@ function RegisterForm({ inviteCode, onDone }: { inviteCode: string; onDone: (joi
   const codeRequired = useCodeRequired();
   const [name, setName] = useState(pending?.name ?? '');
   const [squads, setSquads] = useState<Squad[]>(pending?.squads ?? ['1. Mannschaft']);
-  const [role, setRole] = useState<PlayerRole>(pending?.role ?? 'MID');
+  const [role, setRole] = useState<PlayerRole>(pending?.role === 'GK' || pending?.role === 'STAFF' ? pending.role : 'FIELD');
   const [fn, setFn] = useState<StaffFunction | null>(pending?.fn ?? null);
   const [code, setCode] = useState(inviteCode);
   const [email, setEmail] = useState('');
@@ -441,7 +441,7 @@ function JoinForm({ email, inviteCode, initialError, onJoined, onSignOut }: { em
   const codeRequired = useCodeRequired();
   const [name, setName] = useState(pending?.name ?? '');
   const [squads, setSquads] = useState<Squad[]>(pending?.squads ?? ['1. Mannschaft']);
-  const [role, setRole] = useState<PlayerRole>(pending?.role ?? 'MID');
+  const [role, setRole] = useState<PlayerRole>(pending?.role === 'GK' || pending?.role === 'STAFF' ? pending.role : 'FIELD');
   const [fn, setFn] = useState<StaffFunction | null>(pending?.fn ?? null);
   const [code, setCode] = useState(inviteCode);
   const [busy, setBusy] = useState(false);

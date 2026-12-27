@@ -24,7 +24,7 @@ export interface Roster {
   yesStaff: number;
 }
 
-const roleOrder = { GK: 0, DEF: 1, MID: 2, FWD: 3, STAFF: 4 } as const;
+const roleOrder = { GK: 0, FIELD: 1, STAFF: 2 } as const;
 const byRoleThenName = (a: Player, b: Player) =>
   roleOrder[a.role] - roleOrder[b.role] || a.name.localeCompare(b.name, 'de');
 

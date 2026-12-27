@@ -4,6 +4,7 @@ import { config } from '../config';
 import { Avatar } from '../components/Avatar';
 import { EventCard } from '../components/EventCard';
 import { NotificationsCard } from '../components/NotificationsCard';
+import { InstallCard } from '../components/InstallCard';
 import { InstagramSection } from '../components/InstagramSection';
 import type { ClubData } from '../hooks/useClubData';
 import { findRow, type LeagueTable } from '../hooks/useTables';
@@ -61,6 +62,7 @@ export function HomePage({ data, tables, currentPlayer, isAdmin, onNeedPlayer, b
   return (
     <div className="mx-auto max-w-3xl px-4 pb-28 pt-4">
       {banner}
+      <InstallCard />
       <NotificationsCard player={currentPlayer} compact />
 
       <div className="space-y-3">

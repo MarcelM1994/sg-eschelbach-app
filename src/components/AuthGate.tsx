@@ -302,7 +302,7 @@ function RegisterForm({ inviteCode, onDone }: { inviteCode: string; onDone: (joi
     e.preventDefault();
     if (name.trim().split(/\s+/).length < 2) return setError('Bitte Vor- und Nachnamen angeben.');
     if (!squads.length) return setError('Bitte mindestens eine Mannschaft auswählen.');
-    if (role === 'STAFF' && !fn) return setError('Bitte deine Funktion auswählen (z. B. Trainer oder Betreuer).');
+    if (role === 'STAFF' && !fn) return setError('Bitte deine Funktion auswählen (z. B. Betreuer oder Verantwortlicher).');
     if (password.length < 8) return setError('Das Passwort ist zu kurz (mindestens 8 Zeichen).');
     setBusy(true);
     setError('');
@@ -451,7 +451,7 @@ function JoinForm({ email, inviteCode, initialError, onJoined, onSignOut }: { em
     e.preventDefault();
     if (name.trim().split(/\s+/).length < 2) return setError('Bitte Vor- und Nachnamen angeben.');
     if (!squads.length) return setError('Bitte mindestens eine Mannschaft auswählen.');
-    if (role === 'STAFF' && !fn) return setError('Bitte deine Funktion auswählen (z. B. Trainer oder Betreuer).');
+    if (role === 'STAFF' && !fn) return setError('Bitte deine Funktion auswählen (z. B. Betreuer oder Verantwortlicher).');
     setBusy(true);
     setError('');
     try {

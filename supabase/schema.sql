@@ -604,3 +604,10 @@ begin
 end $$;
 revoke all on function public.join_team(text, text, text[], text, text) from public, anon;
 grant execute on function public.join_team(text, text, text[], text, text) to authenticated;
+
+-- Update 9: Funktion Trainer entfällt (identisch mit migrations/009_ohne_trainer.sql)
+alter table public.players drop constraint if exists players_staff_function_valid;
+update public.players set staff_function = 'SPIELERTRAINER' where staff_function = 'TRAINER';
+alter table public.players add constraint players_staff_function_valid
+  check (staff_function is null or staff_function in
+         ('VERANTWORTLICHER', 'SPIELERTRAINER', 'CO_TRAINER', 'TORWARTTRAINER', 'BETREUER'));

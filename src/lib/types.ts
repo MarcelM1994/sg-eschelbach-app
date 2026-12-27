@@ -2,7 +2,7 @@ export type Squad = '1. Mannschaft' | '2. Mannschaft';
 export type EventSquad = Squad | 'BOTH';
 export type PlayerRole = 'GK' | 'FIELD' | 'STAFF';
 /** Funktion im Team – zusätzlich zur Position (z. B. Torwart + Co-Trainer) */
-export type StaffFunction = 'VERANTWORTLICHER' | 'SPIELERTRAINER' | 'TRAINER' | 'CO_TRAINER' | 'TORWARTTRAINER' | 'BETREUER';
+export type StaffFunction = 'VERANTWORTLICHER' | 'SPIELERTRAINER' | 'CO_TRAINER' | 'TORWARTTRAINER' | 'BETREUER';
 export type EventType = 'MATCH' | 'TRAINING' | 'OTHER';
 export type MatchStatus = 'SCHEDULED' | 'LIVE' | 'FINISHED' | 'CANCELED';
 export type AttendanceStatus = 'YES' | 'NO' | 'MAYBE';
@@ -82,7 +82,6 @@ export const ROLE_LABELS: Record<PlayerRole, string> = {
 export const FUNCTION_LABELS: Record<StaffFunction, string> = {
   VERANTWORTLICHER: 'Verantwortlicher',
   SPIELERTRAINER: 'Spielertrainer',
-  TRAINER: 'Trainer',
   CO_TRAINER: 'Co-Trainer',
   TORWARTTRAINER: 'Torwarttrainer',
   BETREUER: 'Betreuer',
@@ -90,7 +89,7 @@ export const FUNCTION_LABELS: Record<StaffFunction, string> = {
 
 /** z. B. "Torwart · Co-Trainer" oder "Trainer" (Staff ohne Position) */
 export function roleText(p: Pick<Player, 'role' | 'staff_function'>): string {
-  const fn = p.staff_function ? FUNCTION_LABELS[p.staff_function] : '';
+  const fn = p.staff_function ? FUNCTION_LABELS[p.staff_function] ?? '' : '';
   if (p.role === 'STAFF') return fn || 'Staff';
   return fn ? `${ROLE_LABELS[p.role]} · ${fn}` : ROLE_LABELS[p.role];
 }

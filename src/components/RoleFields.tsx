@@ -23,7 +23,7 @@ export function RoleFields({ role, setRole, fn, setFn }: {
           {(Object.keys(FUNCTION_LABELS) as StaffFunction[]).map((f) => <option key={f} value={f}>{FUNCTION_LABELS[f]}</option>)}
         </select>
       </div>
-      <p className="col-span-2 -mt-1 text-xs text-slate-500">Funktion nur, wenn du z. B. Verantwortlicher, Trainer oder Betreuer bist.</p>
+      <p className="col-span-2 -mt-1 text-xs text-slate-500">Funktion nur, wenn du z. B. Verantwortlicher, Spielertrainer oder Betreuer bist.</p>
     </div>
   );
 }

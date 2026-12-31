@@ -9,6 +9,7 @@ import { FineDialog } from '../kasse/FineDialog';
 import { CatalogAdmin } from '../kasse/CatalogAdmin';
 import { CashAdmin } from '../kasse/CashAdmin';
 import { KasseSettings } from '../kasse/KasseSettings';
+import { PendingFines } from '../kasse/PendingFines';
 import { SuggestionsAdmin, useSuggestions } from '../kasse/SuggestionsAdmin';
 import { kasseTotals, type KasseState } from '../hooks/useKasse';
 import * as api from '../lib/api';
@@ -32,7 +33,8 @@ interface Props {
 
 export function FinesPage({ kasse, players, events, attendances, currentPlayer, isAdmin, onNeedPlayer }: Props) {
   const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem(CASHIER_KEY) === '1');
-  const cashier = isAdmin || unlocked;
+  const isKassenwart = !!currentPlayer?.is_cashier;
+  const cashier = isAdmin || unlocked || isKassenwart;
   const [view, setView] = useState<'me' | 'kasse'>(cashier ? 'kasse' : 'me');
   const setCashier = setUnlocked;
   const totals = kasseTotals(kasse);
@@ -91,7 +93,7 @@ export function FinesPage({ kasse, players, events, attendances, currentPlayer, 
             setCashier(false);
             setView('me');
           }}
-          canLock={!isAdmin}
+          canLock={!isAdmin && !isKassenwart}
         />
       ) : (
         <>
@@ -388,6 +390,7 @@ function CashierArea({ kasse, players, events, attendances, onLock, canLock }: {
 
       {tab === 'fines' && (
         <>
+          <PendingFines />
           <button onClick={() => setCreating(true)} className="btn-primary mb-3 w-full">
             <Plus size={18} /> Strafe eintragen
           </button>
@@ -466,7 +469,7 @@ function CashierArea({ kasse, players, events, attendances, onLock, canLock }: {
         </button>
       )}
       {tab === 'settings' && !canLock && (
-        <p className="mt-4 flex items-center justify-center gap-1 text-xs text-slate-500"><Settings2 size={12} /> Als Trainer hast du automatisch Kassier-Rechte.</p>
+        <p className="mt-4 flex items-center justify-center gap-1 text-xs text-slate-500"><Settings2 size={12} /> Du hast als Trainer oder Kassenwart automatisch Kassier-Rechte.</p>
       )}
 
       {creating && (

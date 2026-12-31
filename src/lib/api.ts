@@ -489,3 +489,15 @@ export function notifyFines(ids: string[]) {
   if (isDemoMode || !ids.length) return;
   void fetch('/api/notify-fines', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) }).catch(() => {});
 }
+
+// ---------------------------------------------------------------------------
+// Vorgemerkte Strafen (Übernahme aus der alten Kasse, Zuordnung bei Registrierung)
+// ---------------------------------------------------------------------------
+export interface PendingFine { id: string; name: string; title: string; amount_cents: number; fine_date: string }
+
+export async function fetchPendingFines(): Promise<PendingFine[]> {
+  if (isDemoMode) return [];
+  const { data, error } = await sb().from('fine_imports').select('id,name,title,amount_cents,fine_date').is('fine_id', null).order('fine_date');
+  if (error) return []; // Tabelle fehlt (Update 10 noch nicht ausgeführt)
+  return data as PendingFine[];
+}

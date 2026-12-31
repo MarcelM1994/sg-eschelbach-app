@@ -79,6 +79,7 @@ export function PlayersAdmin({ data }: { data: ClubData }) {
               <div className="text-xs text-slate-500">
                 {p.squads.map((s) => s.replace(' Mannschaft', '')).join(' + ')} Mannschaft
                 {p.staff_function && <span className="ml-1.5 rounded bg-slate-200 px-1 font-semibold text-slate-700">{FUNCTION_LABELS[p.staff_function]}</span>}
+                {p.is_cashier && <span className="ml-1.5 rounded bg-emerald-100 px-1 font-semibold text-emerald-800">Kasse</span>}
               </div>
             </div>
             <button onClick={() => setEditing(p)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100" aria-label="Bearbeiten"><Pencil size={16} /></button>
@@ -112,6 +113,7 @@ function PlayerForm({
   const [role, setRole] = useState<PlayerRole>(initial.role ?? 'FIELD');
   const [squads, setSquads] = useState<Squad[]>(initial.squads ?? ['1. Mannschaft']);
   const [fn, setFn] = useState<StaffFunction | null>(initial.staff_function ?? null);
+  const [cashier, setCashier] = useState(!!initial.is_cashier);
   const [err, setErr] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -121,7 +123,7 @@ function PlayerForm({
     if (!squads.length) return setErr('Mindestens eine Mannschaft wählen');
     setSaving(true);
     try {
-      await onSave({ ...(initial.id ? { id: initial.id } : {}), name: name.trim(), role, staff_function: fn, squads: SQUADS.filter((s) => squads.includes(s)), is_active: initial.is_active ?? true });
+      await onSave({ ...(initial.id ? { id: initial.id } : {}), name: name.trim(), role, staff_function: fn, is_cashier: cashier, squads: SQUADS.filter((s) => squads.includes(s)), is_active: initial.is_active ?? true });
       onClose();
     } catch (error) {
       setErr(error instanceof Error ? error.message : String(error));
@@ -169,6 +171,10 @@ function PlayerForm({
             <option value="">Keine</option>
             {(Object.keys(FUNCTION_LABELS) as StaffFunction[]).map((f) => <option key={f} value={f}>{FUNCTION_LABELS[f]}</option>)}
           </select>
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" className="h-4 w-4 accent-club-600" checked={cashier} onChange={(e) => setCashier(e.target.checked)} />
+          Kassenwart – darf Strafen und Kasse ohne PIN verwalten
         </label>
         <div>
           <span className="label">Mannschaft(en)</span>

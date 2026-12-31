@@ -21,6 +21,8 @@ export interface Player {
   /** Verknüpftes Konto (Supabase Auth) */
   user_id?: string | null;
   staff_function?: StaffFunction | null;
+  /** Darf den Kassier-Bereich ohne PIN öffnen */
+  is_cashier?: boolean;
   /** Profil (optional, nur mit Einwilligung) */
   birthday?: string | null;
   show_birth_year?: boolean;

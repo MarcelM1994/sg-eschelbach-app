@@ -88,6 +88,14 @@ export async function runSync(opts: { supabaseUrl: string; supabaseKey: string; 
   if (!existingRes.ok) throw new Error(`Supabase: ${existingRes.status} ${await existingRes.text()}`);
   const existing = new Map((await existingRes.json() as (EventRow & { id: string })[]).map((e) => [e.external_source_id, e]));
 
+  // Von Hand angelegte Spiele (z. B. Testspiele aus dem Vorbereitungsplan): Taucht dasselbe Spiel später auf
+  // fussball.de auf, wird der vorhandene Termin übernommen statt doppelt angelegt – Zu-/Absagen bleiben erhalten.
+  const manualRes = await fetch(`${rest}/events?select=id,starts_at,squad,location&event_type=eq.MATCH&external_source_id=is.null`, { headers });
+  const manual = manualRes.ok ? (await manualRes.json() as { id: string; starts_at: string; squad: string; location: string | null }[]) : [];
+  const adopted = new Set<string>();
+  const findManual = (row: EventRow) => manual.find((e) => !adopted.has(e.id) && e.squad === row.squad
+    && Math.abs(new Date(e.starts_at).getTime() - new Date(row.starts_at).getTime()) <= 3 * 3600_000);
+
   const { from, to } = seasonWindow();
   const inserts: EventRow[] = [];
   const patches: { id: string; patch: Partial<EventRow>; label: string }[] = [];
@@ -107,6 +115,18 @@ export async function runSync(opts: { supabaseUrl: string; supabaseKey: string; 
       const upcoming = new Date(row.starts_at).getTime() > Date.now();
 
       if (!old) {
+        const twin = findManual(row);
+        if (twin) {
+          adopted.add(twin.id);
+          const patch: Partial<EventRow> = { ...row, meet_at: meetFor(row.starts_at) };
+          delete (patch as Record<string, unknown>).location;
+          try {
+            const v = await fetchVenue(m.id);
+            if (v) patch.location = v.includes(CLUB_KEYWORD) ? HOME_GROUND : v;
+          } catch { /* Ort bleibt wie eingetragen */ }
+          patches.push({ id: twin.id, patch, label: `${m.date} ${row.title}: mit fussball.de verknüpft` });
+          continue;
+        }
         let venue: string | null = null;
         if (upcoming || row.is_home) {
           try { venue = await fetchVenue(m.id); } catch { /* Ort ist optional */ }
